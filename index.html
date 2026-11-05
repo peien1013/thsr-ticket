@@ -2021,6 +2021,8 @@
       .train-chip .chip-value { padding: 9px 8px; white-space: nowrap; }
     }
 
+    .mode-tabs.only-query { grid-template-columns: 1fr; }
+
     /* ========== D 版美化（登記人超大 + fork 按鈕） ========== */
     /* 登記人 input 加大加粗 + 置中 */
     .hero-input-field {
@@ -2209,11 +2211,23 @@
         <div id="backRouteHint" class="back-box-title" style="display:none;">回程有多個車次，請擇一選擇</div>
         <div id="backRouteContainer" class="back-box"></div>
 
-        <div class="important-notice">
+        <div id="registerClosedBox" class="important-notice" style="display:none;">
+          <div class="notice-title">🔒 登記已截止</div>
+          <div class="notice-item">
+            <span class="notice-icon">🙏</span>
+            <span>謝謝大家！已經登記的朋友，可以在下面輸入登記人姓名，查詢登記內容與車位。</span>
+          </div>
+        </div>
+
+        <div id="registerNotice" class="important-notice">
           <div class="notice-title">⚠ 登記前請詳閱</div>
           <div class="notice-item">
             <span class="notice-icon">📝</span>
             <span><strong>登記實名制</strong>　登記後我會幫大家統一購票，<strong>車票一經購買無法退票</strong>，請確認可以出席再登記 🙏</span>
+          </div>
+          <div class="notice-item">
+            <span class="notice-icon">🎫</span>
+            <span><strong>車票要統一上去申請</strong>　<strong>登記不代表一定申請得到</strong>，申請結果會再通知大家</span>
           </div>
           <div class="notice-item">
             <span class="notice-icon">💰</span>
@@ -2412,6 +2426,17 @@
       renderPoster();
       renderHero();
       renderTopRoutes();
+      applyRegistrationSwitch(c);
+    }
+
+    // 「車票設定」的登記開關＝關閉：拿掉登記入口，直接顯示查詢
+    function applyRegistrationSwitch(c) {
+      const closed = String(c['登記開關'] || '').trim() === '關閉';
+      document.getElementById('registerNotice').style.display = closed ? 'none' : '';
+      document.getElementById('registerClosedBox').style.display = closed ? '' : 'none';
+      document.getElementById('tabRegister').style.display = closed ? 'none' : '';
+      document.querySelector('.mode-tabs').classList.toggle('only-query', closed);
+      if (closed) showSection('query');
     }
 
     function renderPoster() {
