@@ -1598,6 +1598,43 @@
       margin: 4px 4px 4px 0;
     }
 
+    /* 2026-11-25 皇家 APP 串接：三格狀態＋車卡（照真票的排法；不放高鐵標誌、條碼、票號、票價，底下寫「不是車票」） */
+    .tk-person { margin-top: 18px; padding: 16px; border-radius: 22px; background: #fff; border: 2px solid #eadfd3; line-height: 1.6; }
+    .tk-person.is-cancel { opacity: .6; }
+    .tk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .tk-head b { font-size: 23px; color: #241c16; }
+    .tk-head .tk-type { font-size: 16px; color: #6b6159; font-weight: 700; }
+    .tk-by { display: inline-block; margin-top: 4px; font-size: 15px; font-weight: 800; color: #7b4b2a; background: #fff3e2; border-radius: 999px; padding: 2px 12px; }
+    .tk-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+    .tk-steps span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; border-radius: 14px; font-size: 16px; font-weight: 900; text-align: center; line-height: 1.25; }
+    .tk-steps span i { font-style: normal; font-size: 22px; }
+    .tk-steps .done { background: #e9f8ef; color: #146b38; }
+    .tk-steps .todo { background: #fff8e8; color: #a56400; }
+    .tk-steps .off { background: #f1eeeb; color: #8a7f76; }
+    .tk-hint { font-size: 15px; color: #6b6159; margin-top: 4px; }
+    .tk-card { position: relative; overflow: hidden; margin-top: 12px; border-radius: 16px; background: #fff; border: 1.5px solid #ddd3c9; box-shadow: 0 6px 16px rgba(36,28,22,.10); padding: 12px 16px 10px; }
+    .tk-card, .tk-card * { word-break: keep-all; overflow-wrap: normal; }
+    .tk-top { display: flex; align-items: center; gap: 10px; font-size: clamp(13px, 4vw, 16px); font-weight: 800; color: #3b2f27; white-space: nowrap; }
+    .tk-top .tk-dir { margin-left: auto; font-size: 13px; font-weight: 900; color: #fff; background: #c4560a; border-radius: 8px; padding: 2px 8px; white-space: nowrap; flex: 0 0 auto; }
+    .tk-top .tk-dir.back { background: #2356b8; }
+    .tk-route { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; white-space: nowrap; }
+    .tk-route .st { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+    .tk-route .st b { font-size: 25px; font-weight: 900; color: #241c16; }
+    .tk-route .st span { font-size: 19px; font-weight: 900; color: #241c16; }
+    .tk-route .arrow { font-size: 22px; font-weight: 900; color: #241c16; }
+    /* 橘色線：左邊細線，右邊一段斜斜的粗線（像車票上的橘色斜條） */
+    .tk-line { position: relative; height: 3px; background: #e8742a; border-radius: 2px; margin: 10px 0 10px; }
+    .tk-line::after { content: ''; position: absolute; right: -24px; top: -10px; width: 46%; height: 13px; background: linear-gradient(90deg, rgba(232,116,42,0), #e8742a 35%); transform: skewX(-40deg); }
+    .tk-seat { display: flex; gap: 26px; align-items: flex-end; white-space: nowrap; }
+    .tk-seat small { display: block; font-size: 13px; font-weight: 800; color: #6b6159; line-height: 1.2; }
+    .tk-seat b { font-size: 36px; font-weight: 900; color: #241c16; line-height: 1.1; }
+    .tk-seat .wait { font-size: 17px; font-weight: 800; color: #a56400; padding: 6px 0; }
+    .tk-foot { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #ddd3c9; font-size: 13px; color: #8a7f76; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tk-wait { margin-top: 12px; padding: 14px; border: 2px dashed #ddd3c9; border-radius: 16px; color: #6b6159; font-size: 16px; font-weight: 700; text-align: center; }
+    .tk-cancel-note { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: #fff0f0; color: #93261f; font-weight: 800; }
+    .tk-cancel-btn { margin-top: 12px; background: none; border: 0; color: #b22222; font-size: 16px; font-weight: 800; text-decoration: underline; padding: 6px 0; cursor: pointer; }
+    .tk-nocancel { margin-top: 10px; font-size: 14px; color: #8a7f76; }
+
     .paid { background: #e9f8ef; color: #146b38; }
     .unpaid { background: #fff0f0; color: #b22222; }
     .taken { background: #e9f8ef; color: #146b38; }
@@ -2305,15 +2342,15 @@
         <div id="querySection" class="section">
           <div class="section-title">查詢登記 / 車位</div>
 
-          <label>登記人姓名</label>
-          <input type="text" id="searchName" placeholder="請輸入登記人姓名">
+          <label>姓名（登記人或搭車人都可以）</label>
+          <input type="text" id="searchName" placeholder="請輸入姓名">
 
           <button type="button" id="queryBtn" class="query-btn" onclick="queryData()">查詢登記 / 車位</button>
 
           <div class="seat-note">
             <strong>📌 車廂 / 座位查詢說明</strong><br>
-            ※ 等小秘書到高鐵確認購買後，才會拿到車廂與座位號。<br>
-            ※ 拿到票後會在後台填入，您再用「登記人姓名」查詢即可看到自己的座位。
+            ※ 付款後，下面就會出現你的車卡（日期、車次、時間）。<br>
+            ※ 小秘書買好票、排好座位後，車卡上會出現幾車幾號。
           </div>
 
           <div class="error" id="queryErrorBox"></div>
@@ -2344,6 +2381,7 @@
           if (action === 'getConfig') run.getConfig();
           else if (action === 'query') run.queryTicketsByName(payload.name);
           else if (action === 'submit') run.submitTicketForm(payload.formData);
+          else if (action === 'cancel') run.requestCancel(payload.name, payload.row);
         });
       }
 
@@ -2565,6 +2603,7 @@
         applyConfig(config);
         addPassenger();
         revealStep2();
+        applyAppHash();
       }, function() {
         // 第一次失敗多半是後端剛睡醒比較慢 → 自動再試一次；兩次都失敗才請對方重新整理（不要秀寫死的舊車次）
         if (attempt < 2) {
@@ -2573,6 +2612,27 @@
         }
         showConfigError();
       });
+    }
+
+    // 2026-11-25 皇家 APP「我的高鐵」打開時帶名字：#q&name=王小美（查我的車票）／#reg&name=王小美（我要登記）
+    function applyAppHash() {
+      const h = String(location.hash || '').replace(/^#/, '');
+      if (!h) return;
+      const parts = {};
+      h.split('&').forEach(function(x) { const i = x.indexOf('='); if (i < 0) parts[x] = true; else { try { parts[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } catch (e) {} } });
+      const name = String(parts.name || '').trim().slice(0, 40);
+      if (!name) return;
+      const reg = document.getElementById('registerName'), q = document.getElementById('searchName');
+      if (reg && !reg.value) { reg.value = name; try { syncFirstPassengerName(); revealStep2(); } catch (e) {} }
+      if (q && !q.value) q.value = name;
+      const closed = window.appConfig && String(window.appConfig['登記開關'] || '').trim() === '關閉';
+      if (parts.q || closed) {
+        showSection('query'); queryData();
+        setTimeout(function() { const s = document.getElementById('querySection'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+      } else if (parts.reg) {
+        showSection('register');
+        setTimeout(function() { const s = document.getElementById('registerSection'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+      }
     }
 
     function showConfigError() {
@@ -3518,6 +3578,26 @@
       `;
     }
 
+    function tkStep(ok, okText, todoText, off) {
+      if (off) return '<span class="off"><i>—</i>' + off + '</span>';
+      return ok ? '<span class="done"><i>✓</i>' + okText + '</span>' : '<span class="todo"><i>…</i>' + todoText + '</span>';
+    }
+
+    // 一張車卡（照真票的排法；不是車票）
+    function tkCard(leg, dirText, isBack, item) {
+      const seat = leg.seat;
+      const seatHtml = seat && (seat.carNo || seat.seatNo)
+        ? '<div><small>標準廂 Car</small><b>' + escapeHtml(String(seat.carNo || '—')) + '</b></div><div><small>座位 Seat</small><b>' + escapeHtml(String(seat.seatNo || '—')) + '</b></div>'
+        : '<div class="wait">🪑 座位排好後出現</div>';
+      return '<div class="tk-card">'
+        + '<div class="tk-top"><span>' + escapeHtml(leg.date || '') + '</span><span>車次 Train <b>' + escapeHtml(leg.no) + '</b></span><span class="tk-dir' + (isBack ? ' back' : '') + '">' + dirText + '</span></div>'
+        + '<div class="tk-route"><div class="st"><b>' + escapeHtml(leg.from) + '</b><span>' + escapeHtml(leg.depart || '') + '</span></div><div class="arrow">→</div>'
+        + '<div class="st"><b>' + escapeHtml(leg.to) + '</b><span>' + escapeHtml(leg.arrive || '') + '</span></div></div>'
+        + '<div class="tk-line"></div><div class="tk-seat">' + seatHtml + '</div>'
+        + '<div class="tk-foot"><span>' + escapeHtml(item.passengerName) + '・' + escapeHtml(item.ticketType || '') + '</span><span>皇家團隊座位卡・不是車票</span></div>'
+        + '</div>';
+    }
+
     function queryData() {
       const name = document.getElementById('searchName').value.trim();
       const queryBtn = document.getElementById('queryBtn');
@@ -3530,7 +3610,7 @@
       resultBox.innerHTML = '';
 
       if (!name) {
-        errorBox.textContent = '請輸入登記人姓名';
+        errorBox.textContent = '請輸入姓名';
         errorBox.style.display = 'block';
         return;
       }
@@ -3548,35 +3628,27 @@
             return;
           }
 
-          summaryBox.innerHTML = `
-            登記人：${res.registerName}<br>
-            共登記：${res.count} 位<br>
-            總金額：${money(res.total)} 元
-          `;
+          const live = res.list.filter(function(x) { return x.cancel !== '已取消'; });
+          summaryBox.innerHTML = '🚄 ' + escapeHtml(res.registerName) + ' 的高鐵<br>共 ' + live.length + ' 位・合計 ' + money(res.total) + ' 元';
           summaryBox.style.display = 'block';
 
           let html = '';
-
-          res.list.forEach(item => {
-            const goSeatHtml = item.goTime ? buildSeatHtml('去程', item.goSeat) : '';
-            const backSeatHtml = item.backTime ? buildSeatHtml('回程', item.backSeat) : '';
-
-            html += `
-              <div class="result-card">
-                <div class="result-card-title">第 ${item.passengerNo} 位｜${item.passengerName}</div>
-                <div>車票需求：${item.ticketNeed}</div>
-                <div>票種：${item.ticketType}</div>
-                ${item.goTime ? `<div>去程：${item.goTime}</div>${goSeatHtml}` : ''}
-                ${item.backTime ? `<div>回程：${item.backTime}</div>${backSeatHtml}` : ''}
-                <div class="money-text">票價：${money(item.price)} 元</div>
-                <div>
-                  <span class="badge ${statusClass(item.paymentStatus, 'pay')}">${item.paymentStatus}</span>
-                  <span class="badge ${statusClass(item.ticketStatus, 'ticket')}">${item.ticketStatus}</span>
-                </div>
-                ${item.documentUrl ? `<div><a class="doc-link" href="${item.documentUrl}" target="_blank">查看已上傳證件</a></div>` : ''}
-                ${item.note ? `<div>備註：${item.note}</div>` : ''}
-              </div>
-            `;
+          res.list.forEach(function(item) {
+            const cancelled = item.cancel === '已取消', asking = !cancelled && /^申請取消/.test(item.cancel || '');
+            const bought = !!(item.picked || (item.goSeat && (item.goSeat.carNo || item.goSeat.seatNo)) || (item.backSeat && (item.backSeat.carNo || item.backSeat.seatNo)));
+            const legs = (item.go ? tkCard(item.go, '去程', false, item) : '') + (item.back ? tkCard(item.back, '回程', true, item) : '');
+            html += '<div class="tk-person' + (cancelled ? ' is-cancel' : '') + '">'
+              + '<div class="tk-head"><b>' + escapeHtml(item.passengerName) + '</b><span class="tk-type">' + escapeHtml(item.ticketType || '') + '・' + escapeHtml(item.ticketNeed || '') + '</span></div>'
+              + (item.byOther ? '<div class="tk-by">' + escapeHtml(item.registerName) + ' 幫你登記</div>' : '')
+              + (cancelled ? '<div class="tk-cancel-note">這一位已經取消了</div>'
+                : '<div class="tk-steps">' + tkStep(true, '已登記') + tkStep(item.paid, '已付款', '還沒付款') + tkStep(item.picked, '已取票', '還沒取票') + '</div>'
+                  + (asking ? '<div class="tk-cancel-note">已經申請取消，等小秘書確認</div>' : '')
+                  + (item.paid ? legs : '<div class="tk-wait">付款後，車卡會出現在這裡</div>'))
+              + '<div class="money-text">票價：' + money(item.price) + ' 元</div>'
+              + (item.note ? '<div class="tk-hint">備註：' + escapeHtml(String(item.note)) + '</div>' : '')
+              + (!cancelled && !asking && !bought ? '<button type="button" class="tk-cancel-btn" onclick="askCancel(' + Number(item.row) + ', this)">我要取消這一位</button>' : '')
+              + (!cancelled && bought ? '<div class="tk-nocancel">車票已經買好了，不能取消；需要的話可以自己轉讓給別人。</div>' : '')
+              + '</div>';
           });
 
           resultBox.innerHTML = html;
@@ -3586,6 +3658,19 @@
           errorBox.textContent = err && err.code ? err.message : '查詢失敗，請稍後再試';
           errorBox.style.display = 'block';
         });
+    }
+
+    // 申請取消：不會馬上取消，等小秘書確認（查詢頁只靠姓名，避免被別人亂按）
+    function askCancel(row, btn) {
+      const name = document.getElementById('searchName').value.trim();
+      if (!name || !confirm('確定要申請取消這一位嗎？\n送出後，等小秘書確認才算取消。')) return;
+      btn.disabled = true; btn.textContent = '送出中…';
+      callServer('cancel', { name: name, row: row }, 30000).then(function(r) {
+        if (!r || !r.success) { alert((r && r.message) || '沒有送出成功，請稍後再試'); btn.disabled = false; btn.textContent = '我要取消這一位'; return; }
+        queryData();
+      }, function(err) {
+        alert(err && err.code ? err.message : '沒有送出成功，請稍後再試'); btn.disabled = false; btn.textContent = '我要取消這一位';
+      });
     }
   </script>
 </body>
