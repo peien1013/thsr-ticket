@@ -1,3677 +1,409 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-  <meta charset="UTF-8">
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>高鐵車票登記與查詢</title>
-  <meta name="description" content="高鐵團體車票登記：選好去回程車次與票種，送出後可用登記人姓名查詢登記與車位。">
-  <meta property="og:title" content="高鐵車票登記與查詢">
-  <meta property="og:description" content="選好去回程車次與票種，送出後可用登記人姓名查詢登記與車位。">
-  <meta property="og:image" content="https://drive.google.com/thumbnail?id=1pQyiSIiMFo-8Vat92V8F56YumrBEixUP&sz=w1600">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚄</text></svg>">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: linear-gradient(160deg, #f7efe3 0%, #ffffff 56%, #eef6ff 100%);
-      color: #2b2b2b;
-    }
-
-    .page {
-      min-height: 100vh;
-      padding: 18px 12px 36px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .ticket {
-      width: 100%;
-      max-width: 860px;
-      background: #ffffff;
-      border-radius: 28px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14);
-      overflow: hidden;
-      border: 3px solid #b8864f;
-      position: relative;
-    }
-
-    .poster-top {
-      width: 100%;
-      background: #f7efe3;
-      padding: 10px;
-      border-bottom: 4px solid #b8864f;
-    }
-
-    .poster-top img {
-      width: 100%;
-      max-height: 430px;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-      border-radius: 18px;
-      background: #f7efe3;
-    }
-
-    .poster-fallback {
-      display: none;
-      text-align: center;
-      padding: 30px 20px;
-      background: #fff8ef;
-      border-radius: 18px;
-      color: #7b4b2a;
-      font-weight: 900;
-      line-height: 1.8;
-    }
-
-    .hero {
-      padding: 20px 22px;
-      background: linear-gradient(135deg, #b8864f, #d6b37a);
-      color: white;
-    }
-
-    .hero-layout {
-      display: grid;
-      grid-template-columns: 1fr 260px;
-      gap: 18px;
-      align-items: center;
-    }
-
-    .hero-title {
-      font-size: 34px;
-      font-weight: 900;
-      line-height: 1.2;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.16);
-    }
-
-    .hero-subtitle {
-      font-size: 17px;
-      font-weight: 700;
-      opacity: 0.95;
-      line-height: 1.6;
-    }
-
-    .hsr-box {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 20px;
-      padding: 8px;
-      backdrop-filter: blur(2px);
-    }
-
-    .hsr-svg {
-      width: 100%;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .content { padding: 24px 20px 30px; }
-
-    .event-box {
-      background: #fffaf3;
-      border: 2px dashed #b8864f;
-      border-radius: 22px;
-      padding: 16px;
-      margin-bottom: 20px;
-      line-height: 1.7;
-      font-size: 16px;
-      color: #3d3028;
-    }
-
-    .event-title {
-      font-size: 24px;
-      font-weight: 900;
-      color: #7b4b2a;
-      margin-bottom: 6px;
-    }
-
-    .route-box, .back-box {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .back-box { margin-bottom: 22px; }
-
-    .train-date {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #fff;
-      color: #555;
-      font-size: 13px;
-      font-weight: 900;
-      margin-bottom: 4px;
-      border: 1px solid #ddd;
-    }
-
-    .back-box-title {
-      font-size: 17px;
-      font-weight: 900;
-      color: #1f5f9d;
-      margin: 6px 0 0;
-      padding: 6px 14px;
-      background: #eef6ff;
-      border-radius: 999px;
-      display: inline-block;
-    }
-
-    .route-card {
-      display: grid;
-      grid-template-columns: 86px 1fr;
-      border-radius: 24px;
-      overflow: hidden;
-      border: 2px solid #d6c0a0;
-      box-shadow: 0 8px 18px rgba(90, 60, 30, 0.12);
-      background: #fff;
-    }
-
-    .route-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      writing-mode: vertical-rl;
-      letter-spacing: 6px;
-      font-size: 25px;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .go-card .route-label { background: linear-gradient(180deg, #b8864f, #7b4b2a); }
-    .back-card .route-label { background: linear-gradient(180deg, #1f5f9d, #173f68); }
-
-    .route-main { padding: 16px 14px; }
-
-    .station-row {
-      display: grid;
-      grid-template-columns: 1fr 42px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .station {
-      text-align: center;
-      background: #fff8ef;
-      border-radius: 18px;
-      padding: 12px 8px;
-      border: 2px solid #ead8c0;
-    }
-
-    .back-card .station {
-      background: #f0f7ff;
-      border-color: #cfe3f8;
-    }
-
-    .station-small {
-      display: block;
-      font-size: 16px;
-      font-weight: 900;
-      color: #7b6a5c;
-      margin-bottom: 4px;
-    }
-
-    .station strong {
-      display: block;
-      font-size: 28px;
-      font-weight: 900;
-      color: #3a2a20;
-    }
-
-    .arrow {
-      text-align: center;
-      font-size: 32px;
-      font-weight: 900;
-      color: #b8864f;
-    }
-
-    .back-card .arrow { color: #1f5f9d; }
-
-    .train-info {
-      margin-top: 12px;
-      padding: 11px 12px;
-      border-radius: 16px;
-      background: #f7efe3;
-      color: #3a2a20;
-      font-size: 16px;
-      font-weight: 900;
-      line-height: 1.6;
-      text-align: center;
-    }
-
-    .back-card .train-info { background: #eef6ff; }
-
-    .train-info-chips {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .train-chip {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      width: 280px;
-      max-width: 100%;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 2px solid #d6c0a0;
-      font-size: 17px;
-      font-weight: 900;
-      overflow: hidden;
-      line-height: 1.2;
-    }
-
-    .train-chip .chip-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 10px;
-      background: #b8864f;
-      color: #fff;
-      font-size: 16px;
-      letter-spacing: 1px;
-    }
-
-    .train-chip .chip-value {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 14px;
-      color: #3a2a20;
-      background: #fffaf3;
-      text-align: center;
-    }
-
-    .back-card .train-chip {
-      border-color: #cfe3f8;
-    }
-
-    .back-card .train-chip .chip-label {
-      background: #1f5f9d;
-    }
-
-    .back-card .train-chip .chip-value {
-      background: #f4f9ff;
-      color: #173f68;
-    }
-
-    .train-chip-fare {
-      border-color: #d6b37a !important;
-      box-shadow: 0 3px 8px rgba(184, 134, 79, 0.18);
-    }
-
-    .train-chip-fare .chip-label {
-      background: linear-gradient(135deg, #d6a55a, #b8864f) !important;
-    }
-
-    .train-chip-fare .chip-value {
-      background: linear-gradient(135deg, #fff8e8, #fff3d6) !important;
-      color: #7b4b2a !important;
-      font-size: 19px;
-    }
-
-    .back-card .train-chip-fare {
-      border-color: #4aa3df !important;
-      box-shadow: 0 3px 8px rgba(31, 95, 157, 0.18);
-    }
-
-    .back-card .train-chip-fare .chip-label {
-      background: linear-gradient(135deg, #4aa3df, #1f5f9d) !important;
-    }
-
-    .back-card .train-chip-fare .chip-value {
-      background: linear-gradient(135deg, #eef6ff, #dbeaff) !important;
-      color: #1f5f9d !important;
-    }
-
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 18px 0 22px;
-    }
-
-    .mode-btn {
-      border: 3px solid #b8864f;
-      background: linear-gradient(180deg, #ffffff, #fff8ef);
-      color: #7b4b2a;
-      border-radius: 999px;
-      padding: 15px 12px;
-      font-size: 20px;
-      font-weight: 900;
-      cursor: pointer;
-      transition: 0.18s;
-      box-shadow: 0 8px 0 #d6c0a0, 0 14px 24px rgba(90, 60, 30, 0.18);
-      transform: translateY(-4px);
-    }
-
-    .mode-btn:hover {
-      transform: translateY(-7px);
-      box-shadow: 0 11px 0 #d6c0a0, 0 18px 28px rgba(90, 60, 30, 0.22);
-    }
-
-    .mode-btn:active {
-      transform: translateY(1px);
-      box-shadow: 0 3px 0 #d6c0a0, 0 8px 16px rgba(90, 60, 30, 0.18);
-    }
-
-    .mode-btn.active {
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      color: #fff;
-      border-color: #7b4b2a;
-      box-shadow: 0 9px 0 #5f351d, 0 16px 28px rgba(123,75,42,0.32);
-      transform: translateY(-6px);
-    }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 22px;
-      font-weight: 900;
-      color: #333;
-      margin: 26px 0 12px;
-      padding-left: 12px;
-      border-left: 7px solid #b8864f;
-    }
-
-    .step-number {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 900;
-      box-shadow: 0 4px 8px rgba(123, 75, 42, 0.3);
-      flex-shrink: 0;
-    }
-
-    .hero-input {
-      background: linear-gradient(135deg, #fff8ef 0%, #ffffff 100%);
-      border: 3px solid #b8864f;
-      border-radius: 24px;
-      padding: 20px 20px 16px;
-      margin-bottom: 8px;
-      box-shadow: 0 10px 24px rgba(184, 134, 79, 0.18);
-      position: relative;
-    }
-
-    .hero-input::before {
-      content: "★ 最重要";
-      position: absolute;
-      top: -12px;
-      left: 18px;
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 4px 12px;
-      border-radius: 999px;
-      box-shadow: 0 3px 8px rgba(123, 75, 42, 0.35);
-    }
-
-    .hero-input-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 19px;
-      font-weight: 900;
-      color: #7b4b2a;
-      margin: 8px 0 4px;
-    }
-
-    .hero-input-hint {
-      font-size: 13px;
-      font-weight: 800;
-      color: #8b8579;
-      margin-bottom: 10px;
-      line-height: 1.5;
-    }
-
-    .hero-input-field {
-      font-size: 22px;
-      font-weight: 900;
-      border: 2px solid #e8d6b4;
-      border-radius: 18px;
-      padding: 16px 18px;
-      width: 100%;
-      background: #fff;
-      box-sizing: border-box;
-    }
-
-    .hero-input-field:focus {
-      border-color: #b8864f;
-      box-shadow: 0 0 0 4px rgba(184,134,79,0.16);
-      outline: none;
-    }
-
-    .name-preview {
-      display: none;
-      margin: 6px 0 12px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #e9f8ef, #d8f0e2);
-      border: 2px solid #2e9d7a;
-      color: #146b38;
-      font-size: 17px;
-      font-weight: 900;
-      align-items: center;
-      gap: 10px;
-      line-height: 1.5;
-    }
-
-    .name-preview.show { display: flex; }
-
-    .name-preview-check {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #2e9d7a;
-      color: #fff;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .name-preview-text strong {
-      color: #0f5d36;
-      font-size: 19px;
-      padding: 0 4px;
-    }
-
-    .passenger-summary {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #eef6ff, #f7fbff);
-      border: 2px dashed #1f5f9d;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .passenger-summary-label {
-      font-size: 14px;
-      font-weight: 900;
-      color: #1f5f9d;
-      margin-right: 4px;
-    }
-
-    .summary-tag {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 2px solid #cfe3f8;
-      color: #1f5f9d;
-      font-size: 14px;
-      font-weight: 900;
-      line-height: 1.3;
-    }
-
-    .summary-tag.empty {
-      background: #f5f5f5;
-      border-color: #ddd;
-      color: #999;
-    }
-
-    .summary-tag.price {
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      border-color: #7b4b2a;
-      color: #ffffff;
-      font-size: 16px;
-      padding: 6px 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 17px;
-      font-weight: 900;
-      margin: 14px 0 8px;
-      color: #2b2b2b;
-    }
-
-    input, textarea {
-      width: 100%;
-      border: 2px solid #e3e3e3;
-      border-radius: 18px;
-      padding: 15px;
-      font-size: 18px;
-      outline: none;
-      background: #fff;
-    }
-
-    input:focus, textarea:focus {
-      border-color: #b8864f;
-      box-shadow: 0 0 0 4px rgba(184,134,79,0.14);
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    .label-hint {
-      margin-top: -4px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #6f7787;
-      line-height: 1.5;
-    }
-
-    .need-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-auto-rows: 1fr;
-      gap: 12px;
-      margin: 10px 0 18px;
-    }
-
-    .need-option {
-      display: flex;
-      width: 100%;
-    }
-
-    .need-option input { display: none; }
-
-    .need-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 150px;
-      border-radius: 22px;
-      padding: 14px 10px;
-      border: 3px solid #e7e7e7;
-      background: #ffffff;
-      cursor: pointer;
-      transition: .18s;
-      box-shadow: 0 6px 14px rgba(90, 60, 30, 0.08);
-      text-align: center;
-    }
-
-    .need-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 18px rgba(90,60,30,0.16);
-    }
-
-    .need-icon {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      line-height: 1;
-    }
-
-    .need-arrow {
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .dir-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      font-size: 24px;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      letter-spacing: 0;
-    }
-
-    .dir-badge-north {
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      border: 3px solid #fff;
-      outline: 2px solid #7b4b2a;
-    }
-
-    .dir-badge-south {
-      background: linear-gradient(135deg, #4aa3df, #173f68);
-      border: 3px solid #fff;
-      outline: 2px solid #173f68;
-    }
-
-    .dir-double {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dir-double .dir-badge {
-      width: 34px;
-      height: 34px;
-      font-size: 18px;
-    }
-
-    .need-card-go .need-arrow { color: #7b4b2a; }
-    .need-card-back .need-arrow { color: #173f68; }
-    .need-card-both .need-arrow { color: #a85510; }
-
-    .need-title {
-      font-size: 17px;
-      font-weight: 900;
-      color: #2b2b2b;
-    }
-
-    .need-sub {
-      font-size: 13px;
-      font-weight: 800;
-      color: #745b49;
-      line-height: 1.4;
-    }
-
-    .need-card-go {
-      border-color: #d6c0a0;
-      background: linear-gradient(180deg, #ffffff, #fff8ef);
-    }
-    .need-card-go .need-icon { color: #b8864f; }
-
-    .need-card-back {
-      border-color: #cfe3f8;
-      background: linear-gradient(180deg, #ffffff, #f0f7ff);
-    }
-    .need-card-back .need-icon { color: #1f5f9d; }
-
-    .need-card-both {
-      border-color: #f4d8a0;
-      background: linear-gradient(180deg, #fff8ef, #fbe8c8);
-    }
-    .need-card-both .need-icon { color: #d97722; }
-
-    .need-option input:checked + .need-card-go {
-      border-color: #b8864f;
-      background: linear-gradient(180deg, #fffaf3, #f7efe3);
-      box-shadow: 0 8px 0 #7b4b2a, 0 16px 26px rgba(184, 134, 79, 0.32);
-      transform: translateY(-7px) scale(1.02);
-    }
-    .need-option input:checked + .need-card-go .need-title { color: #7b4b2a; }
-
-    .need-option input:checked + .need-card-back {
-      border-color: #1f5f9d;
-      background: linear-gradient(180deg, #f4f9ff, #dbeaff);
-      box-shadow: 0 8px 0 #173f68, 0 16px 26px rgba(31, 95, 157, 0.32);
-      transform: translateY(-7px) scale(1.02);
-    }
-    .need-option input:checked + .need-card-back .need-title { color: #1f5f9d; }
-
-    .need-option input:checked + .need-card-both {
-      border-color: #d97722;
-      background: linear-gradient(180deg, #fff2dc, #ffd99e);
-      box-shadow: 0 8px 0 #a85510, 0 16px 26px rgba(217, 119, 34, 0.32);
-      transform: translateY(-7px) scale(1.02);
-    }
-    .need-option input:checked + .need-card-both .need-title { color: #a85510; }
-
-    .train-tag {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 900;
-      margin-bottom: 4px;
-    }
-
-    .train-card-back1 .train-tag { background: #e1f0ff; color: #0f4c81; }
-    .train-card-back2 .train-tag { background: #fff5e1; color: #b8864f; }
-
-    .ticket-eligibility {
-      display: inline-block;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: #f4f1ec;
-      color: #5b4b3a;
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1.3;
-    }
-
-    .ticket-card-full .ticket-eligibility {
-      background: #d8efe3;
-      color: #176c55;
-    }
-
-    .ticket-card-discount .ticket-eligibility {
-      background: #ffe1ec;
-      color: #a92f61;
-    }
-
-    .circle-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 10px 0 18px;
-    }
-
-    .circle-option input { display: none; }
-
-    .circle-option span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 110px;
-      min-height: 58px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: 3px solid #e7e7e7;
-      background: #ffffff;
-      color: #333;
-      font-size: 17px;
-      font-weight: 900;
-      cursor: pointer;
-      transition: 0.18s;
-      text-align: center;
-      line-height: 1.25;
-    }
-
-    .circle-option input:checked + span {
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      border-color: #7b4b2a;
-      color: #ffffff;
-      box-shadow: 0 8px 0 #5f351d, 0 16px 26px rgba(123,75,42,0.32);
-      transform: translateY(-7px) scale(1.03);
-    }
-
-    .circle-option span:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 18px rgba(90,60,30,0.16);
-    }
-
-    .circle-option input:checked + span::before {
-      content: "✓";
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      margin-right: 6px;
-      border-radius: 50%;
-      background: #fff;
-      color: #7b4b2a;
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .price-note {
-      display: block;
-      margin-top: 4px;
-      font-size: 13px;
-      font-weight: 800;
-      opacity: 0.9;
-      line-height: 1.35;
-    }
-
-    .circle-option input:checked + span .price-note { color: #fff9e8; }
-
-    .back-train-box {
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 20px;
-      background: #f7fbff;
-      border: 2px dashed #cfe3f8;
-    }
-
-    .back-train-box.disabled,
-    .go-train-box.disabled {
-      opacity: 0.42;
-      filter: grayscale(0.35);
-    }
-
-    .back-train-box.disabled .train-card,
-    .go-train-box.disabled .train-card {
-      cursor: not-allowed;
-      transform: none !important;
-      box-shadow: none;
-    }
-
-    .train-card-go1 .train-tag { background: #fff5e1; color: #7b4b2a; }
-    .train-card-go2 .train-tag { background: #ffeaca; color: #b8864f; }
-    .train-card-go3 .train-tag { background: #faead6; color: #5f351d; }
-
-    .train-card-go1 .train-no { background: linear-gradient(135deg, #b8864f, #7b4b2a); }
-    .train-card-go2 .train-no { background: linear-gradient(135deg, #d6b37a, #b8864f); }
-    .train-card-go3 .train-no { background: linear-gradient(135deg, #7b4b2a, #5f351d); }
-
-    .train-option input:checked + .train-card-go1,
-    .train-option input:checked + .train-card-go2,
-    .train-option input:checked + .train-card-go3 {
-      border-color: #b8864f;
-      background: linear-gradient(180deg, #fffaf3, #f7efe3);
-      box-shadow: 0 8px 0 #7b4b2a, 0 16px 26px rgba(184, 134, 79, 0.28);
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .train-option input:checked + .train-card-go1 .train-fare,
-    .train-option input:checked + .train-card-go2 .train-fare,
-    .train-option input:checked + .train-card-go3 .train-fare {
-      background: #7b4b2a;
-      color: #fff;
-    }
-
-    .train-card-back3 .train-tag { background: #d8f0e2; color: #176c55; }
-    .train-card-back3 .train-no { background: linear-gradient(135deg, #2e9d7a, #176c55); }
-
-    .train-option input:checked + .train-card-back3 {
-      border-color: #2e9d7a;
-      background: linear-gradient(180deg, #f0fff9, #dff5ec);
-      box-shadow: 0 8px 0 #176c55, 0 16px 26px rgba(46, 157, 122, 0.28);
-    }
-
-    .train-option input:checked + .train-card-back3 .train-fare {
-      background: #2e9d7a;
-      color: #fff;
-    }
-
-    .train-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0 8px;
-    }
-
-    .train-option input {
-      display: none;
-    }
-
-    .train-card {
-      display: block;
-      border-radius: 20px;
-      padding: 14px 12px;
-      border: 3px solid #d7e4f3;
-      background: #ffffff;
-      cursor: pointer;
-      transition: .18s;
-      box-shadow: 0 6px 14px rgba(30, 60, 100, 0.08);
-      text-align: center;
-    }
-
-    .train-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 18px rgba(30, 60, 100, 0.14);
-    }
-
-    .train-no {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 900;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    .train-card-back1 .train-no {
-      background: linear-gradient(135deg, #0f4c81, #0b2f55);
-    }
-
-    .train-card-back2 .train-no {
-      background: linear-gradient(135deg, #4aa3df, #1f78b4);
-    }
-
-    .train-time {
-      display: block;
-      font-size: 20px;
-      font-weight: 900;
-      color: #263544;
-      margin-bottom: 8px;
-    }
-
-    .train-fare {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #eef4fb;
-      color: #1f5f9d;
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .train-option input:checked + .train-card {
-      border-color: #1f5f9d;
-      background: linear-gradient(180deg, #f4f9ff, #e8f2ff);
-      box-shadow: 0 8px 0 #173f68, 0 16px 26px rgba(31, 95, 157, 0.28);
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .train-option input:checked + .train-card .train-time {
-      color: #123b63;
-    }
-
-    .train-option input:checked + .train-card .train-fare {
-      background: #1f5f9d;
-      color: #fff;
-    }
-
-    .train-option input:checked + .train-card-back2 {
-      border-color: #4aa3df;
-      background: linear-gradient(180deg, #f2fbff, #dff3ff);
-      box-shadow: 0 8px 0 #1f78b4, 0 16px 26px rgba(31, 120, 180, 0.28);
-    }
-
-    .train-option input:checked + .train-card-back2 .train-fare {
-      background: #1f78b4;
-      color: #fff;
-    }
-
-    .ticket-options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-auto-rows: 1fr;
-      gap: 12px;
-      margin: 10px 0 18px;
-    }
-
-    .ticket-option {
-      display: flex;
-      width: 100%;
-    }
-
-    .ticket-option input {
-      display: none;
-    }
-
-    .ticket-card {
-      display: grid;
-      grid-template-columns: 56px 1fr;
-      width: 100%;
-      min-height: 160px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 3px solid #ead8c0;
-      background: #ffffff;
-      cursor: pointer;
-      transition: .18s;
-      box-shadow: 0 6px 14px rgba(90, 60, 30, 0.08);
-    }
-
-    .ticket-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      letter-spacing: 6px;
-      font-size: 26px;
-      font-weight: 900;
-      color: #fff;
-      padding: 10px 0;
-      line-height: 1.1;
-    }
-
-    .ticket-label-full {
-      background: linear-gradient(180deg, #2e9d7a, #176c55);
-    }
-
-    .ticket-label-senior {
-      background: linear-gradient(180deg, #b97cdb, #6b3897);
-    }
-
-    .ticket-label-love {
-      background: linear-gradient(180deg, #ec6f9a, #c93f73);
-    }
-
-    .ticket-label-child {
-      background: linear-gradient(180deg, #ffb147, #e88515);
-    }
-
-    .ticket-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 12px;
-      text-align: center;
-      min-width: 0;
-    }
-
-    .ticket-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 18px rgba(90, 60, 30, 0.14);
-    }
-
-    .ticket-name {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 21px;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-    }
-
-    .ticket-card-full {
-      border-color: #bfe6d8;
-      background: linear-gradient(180deg, #f4fffb, #e6f8f1);
-    }
-
-    .ticket-card-full .ticket-name {
-      background: linear-gradient(135deg, #2e9d7a, #176c55);
-    }
-
-    .ticket-card-full .ticket-note {
-      background: #dff5ec;
-      color: #176c55;
-    }
-
-    .ticket-option input:checked + .ticket-card-full {
-      border-color: #2e9d7a;
-      background: linear-gradient(180deg, #f0fff9, #dff5ec);
-      box-shadow: 0 8px 0 #176c55, 0 16px 26px rgba(46, 157, 122, 0.28);
-    }
-
-    .ticket-option input:checked + .ticket-card-full .ticket-note {
-      background: #2e9d7a;
-      color: #fff;
-    }
-
-    .ticket-card-discount {
-      border-color: #f5bfd0;
-      background: linear-gradient(180deg, #fff7fb, #ffeaf2);
-    }
-
-    .ticket-card-discount .ticket-name {
-      background: linear-gradient(135deg, #ec6f9a, #c93f73);
-    }
-
-    .ticket-card-discount .ticket-note {
-      background: #ffe1ec;
-      color: #a92f61;
-    }
-
-    .ticket-option input:checked + .ticket-card-discount {
-      border-color: #ec6f9a;
-      background: linear-gradient(180deg, #fff1f7, #ffdce9);
-      box-shadow: 0 8px 0 #c93f73, 0 16px 26px rgba(201, 63, 115, 0.28);
-    }
-
-    .ticket-option input:checked + .ticket-card-discount .ticket-note {
-      background: #ec6f9a;
-      color: #fff;
-    }
-
-    .ticket-price {
-      display: block;
-      font-size: 20px;
-      font-weight: 900;
-      color: #263544;
-      line-height: 1.5;
-    }
-
-    .ticket-note {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #fff8e8;
-      color: #7b4b2a;
-      font-size: 15px;
-      font-weight: 900;
-    }
-
-    .ticket-option input:checked + .ticket-card {
-      border-color: #b8864f;
-      background: linear-gradient(180deg, #fffaf3, #f7efe3);
-      box-shadow: 0 8px 0 #7b4b2a, 0 16px 26px rgba(184, 134, 79, 0.28);
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .ticket-option input:checked + .ticket-card .ticket-note {
-      background: #b8864f;
-      color: #fff;
-    }
-
-    .name-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0 14px;
-    }
-
-    .name-option {
-      display: flex;
-      width: 100%;
-    }
-
-    .name-option input { display: none; }
-
-    .name-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 120px;
-      border-radius: 20px;
-      padding: 14px 12px;
-      border: 3px solid #e7e7e7;
-      background: #ffffff;
-      cursor: pointer;
-      transition: .18s;
-      box-shadow: 0 6px 14px rgba(90, 60, 30, 0.08);
-      text-align: center;
-    }
-
-    .name-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 18px rgba(90,60,30,0.16);
-    }
-
-    .name-card-register {
-      border-color: #cfe3f8;
-      background: linear-gradient(180deg, #ffffff, #f0f7ff);
-    }
-
-    .name-card-custom {
-      border-color: #ead8c0;
-      background: linear-gradient(180deg, #ffffff, #fff8ef);
-    }
-
-    .name-icon {
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .name-card-title {
-      font-size: 17px;
-      font-weight: 900;
-      color: #2b2b2b;
-    }
-
-    .name-card-sub {
-      font-size: 13px;
-      font-weight: 800;
-      color: #745b49;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .name-option input:checked + .name-card-register {
-      border-color: #1f5f9d;
-      background: linear-gradient(180deg, #f4f9ff, #dbeaff);
-      box-shadow: 0 8px 0 #173f68, 0 16px 26px rgba(31, 95, 157, 0.28);
-      transform: translateY(-5px) scale(1.02);
-    }
-
-    .name-option input:checked + .name-card-register .name-card-title { color: #1f5f9d; }
-    .name-option input:checked + .name-card-register .name-card-sub { color: #1f5f9d; }
-
-    .name-option input:checked + .name-card-custom {
-      border-color: #b8864f;
-      background: linear-gradient(180deg, #fffaf3, #f7efe3);
-      box-shadow: 0 8px 0 #7b4b2a, 0 16px 26px rgba(184, 134, 79, 0.28);
-      transform: translateY(-5px) scale(1.02);
-    }
-
-    .name-option input:checked + .name-card-custom .name-card-title { color: #7b4b2a; }
-
-    .passengerName.hidden-name-input {
-      display: none;
-    }
-
-    .phase {
-      animation: phaseSlide 0.32s ease-out;
-    }
-
-    .phase-locked {
-      display: none !important;
-    }
-
-    @keyframes phaseSlide {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (max-width: 680px) {
-      .name-options { grid-template-columns: 1fr; }
-    }
-
-    .document-box {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 18px;
-      background: #fff8e8;
-      border: 2px dashed #d6b37a;
-    }
-
-    .passenger-card {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 24px;
-      background: #fafafa;
-      border: 2px solid #eeeeee;
-      position: relative;
-    }
-
-    .step-flow {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 4px 0 16px;
-      padding: 10px 8px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #fff8ef, #f0f7ff);
-      border: 2px dashed #b8864f;
-    }
-
-    .step {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 2px solid #d6b37a;
-      font-size: 15px;
-      font-weight: 900;
-      color: #7b4b2a;
-      box-shadow: 0 3px 0 #d6c0a0;
-    }
-
-    .step-arrow {
-      font-size: 18px;
-      font-weight: 900;
-      color: #b8864f;
-    }
-
-    .hsr-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      color: #fff;
-      font-size: 14px;
-      line-height: 1;
-      box-shadow: 0 2px 4px rgba(123,75,42,0.3);
-    }
-
-    label .hsr-icon {
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .passenger-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: #1f5f9d;
-      margin-bottom: 10px;
-    }
-
-    .remove-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      border: none;
-      background: #ffefef;
-      color: #bf2525;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .hint {
-      margin-top: 10px;
-      font-size: 15px;
-      line-height: 1.8;
-      color: #745b49;
-      background: #fff8e8;
-      border-radius: 16px;
-      padding: 12px;
-    }
-
-    .small-hint {
-      margin-top: -8px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #5b6f86;
-      background: #eef6ff;
-      border-radius: 14px;
-      padding: 10px;
-      font-weight: 800;
-    }
-
-    .add-btn {
-      width: 100%;
-      border: 3px dashed #b8864f;
-      background: #fffaf3;
-      color: #7b4b2a;
-      border-radius: 22px;
-      padding: 16px;
-      font-size: 19px;
-      font-weight: 900;
-      margin-top: 18px;
-      cursor: pointer;
-    }
-
-    .phase-mode {
-      margin-bottom: 8px;
-    }
-
-    .mode-prompt {
-      font-size: 16px;
-      font-weight: 900;
-      color: #1f5f9d;
-      margin-bottom: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: #eef6ff;
-      border-left: 5px solid #1f5f9d;
-    }
-
-    .mode-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .mode-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 16px 12px;
-      min-height: 120px;
-      border-radius: 20px;
-      border: 3px solid #d6c0a0;
-      background: linear-gradient(180deg, #ffffff, #fff8ef);
-      cursor: pointer;
-      transition: .18s;
-      font-family: inherit;
-      text-align: center;
-      width: 100%;
-    }
-
-    .mode-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 18px rgba(90,60,30,0.16);
-    }
-
-    .mode-card-copy {
-      border-color: #cfe3f8;
-      background: linear-gradient(180deg, #ffffff, #f0f7ff);
-    }
-
-    .mode-card-copy:hover {
-      border-color: #1f5f9d;
-    }
-
-    .mode-card-custom {
-      border-color: #ead8c0;
-    }
-
-    .mode-card-custom:hover {
-      border-color: #b8864f;
-    }
-
-    .mode-icon {
-      font-size: 30px;
-      line-height: 1;
-    }
-
-    .mode-title {
-      font-size: 17px;
-      font-weight: 900;
-      color: #2b2b2b;
-    }
-
-    .mode-sub {
-      font-size: 13px;
-      font-weight: 800;
-      color: #745b49;
-    }
-
-    @media (max-width: 680px) {
-      .mode-options { grid-template-columns: 1fr; }
-    }
-
-    .submit-btn, .query-btn {
-      width: 100%;
-      border: none;
-      background: linear-gradient(135deg, #b8864f, #7b4b2a);
-      color: #fff;
-      border-radius: 24px;
-      padding: 18px;
-      font-size: 23px;
-      font-weight: 900;
-      margin-top: 26px;
-      cursor: pointer;
-      box-shadow: 0 10px 0 #5f351d, 0 18px 30px rgba(123,75,42,0.36);
-      transform: translateY(-5px);
-      transition: 0.18s;
-    }
-
-    .submit-btn:hover, .query-btn:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 13px 0 #5f351d, 0 22px 34px rgba(123,75,42,0.42);
-    }
-
-    .submit-btn:active, .query-btn:active {
-      transform: translateY(1px);
-      box-shadow: 0 4px 0 #5f351d, 0 10px 18px rgba(123,75,42,0.3);
-    }
-
-    .submit-btn:disabled, .query-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: 0 6px 12px rgba(123,75,42,0.22);
-    }
-
-    .success, .error {
-      display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 20px;
-      font-size: 18px;
-      font-weight: 900;
-      text-align: center;
-      line-height: 1.7;
-    }
-
-    .success {
-      background: #e9f8ef;
-      color: #146b38;
-    }
-
-    .success-detail {
-      margin-top: 14px;
-      text-align: left;
-    }
-
-    .success-detail-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: #146b38;
-      margin: 8px 0 10px;
-      text-align: center;
-    }
-
-    .success-detail-card {
-      margin-top: 10px;
-      padding: 14px;
-      border-radius: 18px;
-      background: #ffffff;
-      border: 2px solid #bfe8cf;
-      color: #263544;
-      line-height: 1.8;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .success-detail-card strong {
-      color: #1f5f9d;
-      font-size: 18px;
-    }
-
-    .success-total {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 16px;
-      background: #fff8e8;
-      color: #7b4b2a;
-      font-size: 18px;
-      font-weight: 900;
-      text-align: center;
-    }
-
-    .error {
-      background: #fff0f0;
-      color: #b22222;
-    }
-
-    .summary {
-      display: none;
-      margin-top: 22px;
-      padding: 18px;
-      border-radius: 22px;
-      background: #fffaf3;
-      border: 2px dashed #b8864f;
-      font-size: 18px;
-      font-weight: 900;
-      line-height: 1.8;
-    }
-
-    .result-card {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 22px;
-      background: #f7fbff;
-      border: 2px solid #d7eaff;
-      line-height: 1.8;
-      font-size: 16px;
-    }
-
-    .result-card-title {
-      font-size: 22px;
-      font-weight: 900;
-      color: #1f5f9d;
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 900;
-      margin: 4px 4px 4px 0;
-    }
-
-    /* 2026-11-25 皇家 APP 串接：三格狀態＋車卡（照真票的排法；不放高鐵標誌、條碼、票號、票價，底下寫「不是車票」） */
-    .tk-person { margin-top: 18px; padding: 16px; border-radius: 22px; background: #fff; border: 2px solid #eadfd3; line-height: 1.6; }
-    .tk-person.is-cancel { opacity: .6; }
-    .tk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    .tk-head b { font-size: 23px; color: #241c16; }
-    .tk-head .tk-type { font-size: 16px; color: #6b6159; font-weight: 700; }
-    .tk-by { display: inline-block; margin-top: 4px; font-size: 15px; font-weight: 800; color: #7b4b2a; background: #fff3e2; border-radius: 999px; padding: 2px 12px; }
-    .tk-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
-    .tk-steps span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; border-radius: 14px; font-size: 16px; font-weight: 900; text-align: center; line-height: 1.25; }
-    .tk-steps span i { font-style: normal; font-size: 22px; }
-    .tk-steps .done { background: #e9f8ef; color: #146b38; }
-    .tk-steps .todo { background: #fff8e8; color: #a56400; }
-    .tk-steps .off { background: #f1eeeb; color: #8a7f76; }
-    .tk-hint { font-size: 15px; color: #6b6159; margin-top: 4px; }
-    .tk-card { position: relative; overflow: hidden; margin-top: 12px; border-radius: 16px; background: #fff; border: 1.5px solid #ddd3c9; box-shadow: 0 6px 16px rgba(36,28,22,.10); padding: 12px 16px 10px; }
-    .tk-card, .tk-card * { word-break: keep-all; overflow-wrap: normal; }
-    .tk-top { display: flex; align-items: center; gap: 10px; font-size: clamp(13px, 4vw, 16px); font-weight: 800; color: #3b2f27; white-space: nowrap; }
-    .tk-top .tk-dir { margin-left: auto; font-size: 13px; font-weight: 900; color: #fff; background: #c4560a; border-radius: 8px; padding: 2px 8px; white-space: nowrap; flex: 0 0 auto; }
-    .tk-top .tk-dir.back { background: #2356b8; }
-    .tk-route { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; white-space: nowrap; }
-    .tk-route .st { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-    .tk-route .st b { font-size: 25px; font-weight: 900; color: #241c16; }
-    .tk-route .st span { font-size: 19px; font-weight: 900; color: #241c16; }
-    .tk-route .arrow { font-size: 22px; font-weight: 900; color: #241c16; }
-    /* 橘色線：左邊細線，右邊一段斜斜的粗線（像車票上的橘色斜條） */
-    .tk-line { position: relative; height: 3px; background: #e8742a; border-radius: 2px; margin: 10px 0 10px; }
-    .tk-line::after { content: ''; position: absolute; right: -24px; top: -10px; width: 46%; height: 13px; background: linear-gradient(90deg, rgba(232,116,42,0), #e8742a 35%); transform: skewX(-40deg); }
-    .tk-seat { display: flex; gap: 26px; align-items: flex-end; white-space: nowrap; }
-    .tk-seat small { display: block; font-size: 13px; font-weight: 800; color: #6b6159; line-height: 1.2; }
-    .tk-seat b { font-size: 36px; font-weight: 900; color: #241c16; line-height: 1.1; }
-    .tk-seat .wait { font-size: 17px; font-weight: 800; color: #a56400; padding: 6px 0; }
-    .tk-foot { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #ddd3c9; font-size: 13px; color: #8a7f76; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .tk-wait { margin-top: 12px; padding: 14px; border: 2px dashed #ddd3c9; border-radius: 16px; color: #6b6159; font-size: 16px; font-weight: 700; text-align: center; }
-    .tk-cancel-note { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: #fff0f0; color: #93261f; font-weight: 800; }
-    .tk-cancel-btn { margin-top: 12px; background: none; border: 0; color: #b22222; font-size: 16px; font-weight: 800; text-decoration: underline; padding: 6px 0; cursor: pointer; }
-    .tk-nocancel { margin-top: 10px; font-size: 14px; color: #8a7f76; }
-
-    .paid { background: #e9f8ef; color: #146b38; }
-    .unpaid { background: #fff0f0; color: #b22222; }
-    .taken { background: #e9f8ef; color: #146b38; }
-    .untaken { background: #fff8e8; color: #a56400; }
-
-    .money-text {
-      font-size: 19px;
-      font-weight: 900;
-      color: #7b4b2a;
-    }
-
-    .doc-link {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #eef6ff;
-      color: #1f5f9d;
-      text-decoration: none;
-      font-weight: 900;
-      font-size: 14px;
-    }
-
-    .seat-note {
-      margin: 14px 0 6px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #fff8e8, #fff3d6);
-      border: 2px dashed #b8864f;
-      color: #7b4b2a;
-      font-size: 15px;
-      font-weight: 800;
-      line-height: 1.7;
-    }
-
-    .important-notice {
-      background: linear-gradient(135deg, #fff8e8, #ffe8c2);
-      border: 3px solid #d97722;
-      border-radius: 22px;
-      padding: 18px 20px;
-      margin: 18px 0 22px;
-      box-shadow: 0 8px 18px rgba(217, 119, 34, 0.22);
-    }
-
-    .notice-title {
-      font-size: 21px;
-      font-weight: 900;
-      color: #a85510;
-      margin-bottom: 14px;
-      text-align: center;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed #d97722;
-      letter-spacing: 2px;
-    }
-
-    .notice-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      margin: 10px 0;
-      padding: 12px 14px;
-      background: #ffffff;
-      border-radius: 16px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #3a2a20;
-      line-height: 1.65;
-      border: 2px solid #ffeab8;
-    }
-
-    .notice-item strong {
-      color: #a85510;
-      font-weight: 900;
-    }
-
-    .notice-icon {
-      font-size: 26px;
-      flex-shrink: 0;
-      line-height: 1.3;
-    }
-
-    .seat-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #e9f8ef, #d8f0e2);
-      border: 2px solid #2e9d7a;
-      flex-wrap: wrap;
-    }
-
-    .seat-box.pending {
-      background: linear-gradient(135deg, #fff8e8, #fff3d6);
-      border-color: #b8864f;
-    }
-
-    .seat-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #2e9d7a;
-      color: #fff;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .seat-box.pending .seat-icon {
-      background: #b8864f;
-    }
-
-    .seat-info {
-      font-size: 16px;
-      font-weight: 900;
-      color: #146b38;
-    }
-
-    .seat-box.pending .seat-info {
-      color: #7b4b2a;
-    }
-
-    .seat-info strong {
-      display: inline-block;
-      padding: 4px 12px;
-      margin: 0 4px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #146b38;
-      font-size: 18px;
-      border: 2px solid #2e9d7a;
-    }
-
-
-    /* 全票淺綠色系 */
-    .ticket-card-full {
-      border-color: #bfe6d8 !important;
-      background: linear-gradient(180deg, #f4fffb, #e6f8f1) !important;
-    }
-
-    .ticket-card-full .ticket-name {
-      background: linear-gradient(135deg, #2e9d7a, #176c55) !important;
-    }
-
-    .ticket-card-full .ticket-note {
-      background: #dff5ec !important;
-      color: #176c55 !important;
-    }
-
-    .ticket-option input:checked + .ticket-card-full {
-      border-color: #2e9d7a !important;
-      background: linear-gradient(180deg, #f0fff9, #dff5ec) !important;
-      box-shadow: 0 8px 0 #176c55, 0 16px 26px rgba(46, 157, 122, 0.28) !important;
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .ticket-option input:checked + .ticket-card-full .ticket-note {
-      background: #2e9d7a !important;
-      color: #fff !important;
-    }
-
-    /* 敬老票 - 紫色系 */
-    .ticket-card-senior {
-      border-color: #d9b8ee !important;
-      background: linear-gradient(180deg, #faf4ff, #f0e5fb) !important;
-    }
-
-    .ticket-card-senior .ticket-eligibility {
-      background: #ede1fa !important;
-      color: #6b3897 !important;
-    }
-
-    .ticket-card-senior .ticket-note {
-      background: #ede1fa !important;
-      color: #6b3897 !important;
-    }
-
-    .ticket-option input:checked + .ticket-card-senior {
-      border-color: #b97cdb !important;
-      background: linear-gradient(180deg, #faf4ff, #e9d6f9) !important;
-      box-shadow: 0 8px 0 #6b3897, 0 16px 26px rgba(107, 56, 151, 0.28) !important;
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .ticket-option input:checked + .ticket-card-senior .ticket-note {
-      background: #b97cdb !important;
-      color: #fff !important;
-    }
-
-    /* 愛心票 - 粉紅色系 */
-    .ticket-card-love {
-      border-color: #f5bfd0 !important;
-      background: linear-gradient(180deg, #fff7fb, #ffeaf2) !important;
-    }
-
-    .ticket-card-love .ticket-eligibility {
-      background: #ffe1ec !important;
-      color: #a92f61 !important;
-    }
-
-    .ticket-card-love .ticket-note {
-      background: #ffe1ec !important;
-      color: #a92f61 !important;
-    }
-
-    .ticket-option input:checked + .ticket-card-love {
-      border-color: #ec6f9a !important;
-      background: linear-gradient(180deg, #fff1f7, #ffdce9) !important;
-      box-shadow: 0 8px 0 #c93f73, 0 16px 26px rgba(201, 63, 115, 0.28) !important;
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .ticket-option input:checked + .ticket-card-love .ticket-note {
-      background: #ec6f9a !important;
-      color: #fff !important;
-    }
-
-    /* 孩童票 - 橘黃色系 */
-    .ticket-card-child {
-      border-color: #f5d18a !important;
-      background: linear-gradient(180deg, #fff8e8, #fff0c8) !important;
-    }
-
-    .ticket-card-child .ticket-eligibility {
-      background: #fff0c8 !important;
-      color: #a16400 !important;
-    }
-
-    .ticket-card-child .ticket-note {
-      background: #fff0c8 !important;
-      color: #a16400 !important;
-    }
-
-    .ticket-option input:checked + .ticket-card-child {
-      border-color: #ffb147 !important;
-      background: linear-gradient(180deg, #fffaeb, #ffe8a8) !important;
-      box-shadow: 0 8px 0 #b06a00, 0 16px 26px rgba(176, 106, 0, 0.28) !important;
-      transform: translateY(-7px) scale(1.02);
-    }
-
-    .ticket-option input:checked + .ticket-card-child .ticket-note {
-      background: #ffb147 !important;
-      color: #fff !important;
-    }
-
-    .document-box {
-      background: #fff1f7 !important;
-      border: 2px dashed #ec6f9a !important;
-    }
-
-    .document-box label {
-      color: #a92f61;
-    }
-
-    .document-box .small-hint {
-      background: #ffe1ec !important;
-      color: #a92f61 !important;
-    }
-
-    @media (max-width: 680px) {
-      .poster-top { padding: 8px; }
-
-      .poster-top img {
-        max-height: 360px;
-        border-radius: 14px;
-      }
-
-      .hero-layout {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .hsr-box {
-        max-width: 260px;
-        margin: 0 auto;
-      }
-
-      .hero-title {
-        font-size: 29px;
-        text-align: center;
-      }
-
-      .hero-subtitle {
-        font-size: 16px;
-        text-align: center;
-      }
-
-      .route-card { grid-template-columns: 72px 1fr; }
-
-      .route-label { font-size: 23px; }
-
-      .station strong { font-size: 24px; }
-
-      .station-row { grid-template-columns: 1fr 34px 1fr; }
-
-      .arrow { font-size: 28px; }
-
-      .mode-tabs { grid-template-columns: 1fr; }
-
-      .train-options { grid-template-columns: 1fr; }
-
-      .ticket-options { grid-template-columns: 1fr; }
-
-      .need-options { grid-template-columns: 1fr; }
-
-      .circle-option span {
-        min-width: calc(50vw - 34px);
-        font-size: 16px;
-      }
-
-      input, textarea { font-size: 18px; }
-    }
-
-    /* ===== 選中的按鈕：整個塗滿深色＋白字＋粗框＋右上角「✔ 已選」，一眼看得出來 ===== */
-    .name-option input:checked + .name-card,
-    .need-option input:checked + .need-card,
-    .ticket-option input:checked + .ticket-card,
-    .train-option input:checked + .train-card {
-      position: relative;
-      border-width: 3px !important;
-      color: #fff !important;
-    }
-    .name-option input:checked + .name-card *,
-    .need-option input:checked + .need-card *,
-    .ticket-option input:checked + .ticket-card *,
-    .train-option input:checked + .train-card * {
-      color: #fff !important;
-      font-weight: 900 !important;
-    }
-    .name-option input:checked + .name-card-register { background: #1f5f9d !important; border-color: #123b63 !important; }
-    .name-option input:checked + .name-card-custom { background: #8a5a2b !important; border-color: #5c3a1a !important; }
-    .need-option input:checked + .need-card-go { background: #8a5a2b !important; border-color: #5c3a1a !important; }
-    .need-option input:checked + .need-card-back { background: #1f5f9d !important; border-color: #123b63 !important; }
-    .need-option input:checked + .need-card-both { background: #d97722 !important; border-color: #9c4f0c !important; }
-    .ticket-option input:checked + .ticket-card-full { background: #2e9d7a !important; border-color: #176c55 !important; }
-    .ticket-option input:checked + .ticket-card-senior { background: #8e4fbf !important; border-color: #6b3897 !important; }
-    .ticket-option input:checked + .ticket-card-love { background: #d94f82 !important; border-color: #a8325f !important; }
-    .ticket-option input:checked + .ticket-card-child { background: #e08a00 !important; border-color: #a86400 !important; }
-    .train-option input:checked + .train-card { background: #1f5f9d !important; border-color: #123b63 !important; }
-    /* 卡片裡原本有底色的小標籤，選中後改白底深字 */
-    .need-option input:checked + .need-card .dir-badge,
-    .ticket-option input:checked + .ticket-card .ticket-label,
-    .ticket-option input:checked + .ticket-card .ticket-eligibility,
-    .ticket-option input:checked + .ticket-card .ticket-note {
-      background: #fff !important;
-      color: #2e2a26 !important;
-    }
-    .name-option input:checked + .name-card::after,
-    .need-option input:checked + .need-card::after,
-    .ticket-option input:checked + .ticket-card::after,
-    .train-option input:checked + .train-card::after {
-      content: '✔ 已選';
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: #fff;
-      color: #16a34a;
-      font-size: 13px;
-      font-weight: 900;
-      line-height: 1.5;
-    }
-
-    /* 海報下載完之前先放一塊佔位（不會先閃別張圖）；載好或讀不到時 .poster-ready 收掉 */
-    #posterImg:not([src]) { display: none; }
-    .poster-loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 430px;
-      border-radius: 18px;
-      background: linear-gradient(100deg, #f1e3cd 30%, #fbf4e9 50%, #f1e3cd 70%);
-      background-size: 300% 100%;
-      animation: posterShimmer 1.4s ease-in-out infinite;
-      color: #a07a4f;
-      font-size: 18px;
-      font-weight: 900;
-    }
-    .poster-top.poster-ready .poster-loading { display: none; }
-    @keyframes posterShimmer {
-      0% { background-position: 100% 0; }
-      100% { background-position: 0 0; }
-    }
-
-    /* 車次資料還在讀／讀不到 */
-    .route-loading, .load-error {
-      grid-column: 1 / -1;
-      padding: 22px 16px;
-      border-radius: 20px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 900;
-      line-height: 1.7;
-    }
-    .route-loading { background: #f7f2ea; color: #8a6a45; }
-    .load-error { background: #fff0f0; color: #b22222; }
-    .load-error .query-btn { margin-top: 12px; }
-
-    /* 10/10 手機修正（使用者：手機看去回程的時間都超出畫面）：
-       原本卡片左邊是直式「去程／回程」標籤（72～86px）＋格子不能縮 → 窄手機上車次、時間、票價被切掉。
-       → 格子可以縮；手機上標籤改成卡片上方的橫條，時間那格不折行。 */
-    .route-box, .back-box { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
-    .route-card { grid-template-columns: 86px minmax(0, 1fr); }
-    .route-main { min-width: 0; }
-    .station-row { grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr); }
-    .train-chip { width: 100%; max-width: 280px; }
-    @media (max-width: 680px) {
-      .route-card { grid-template-columns: minmax(0, 1fr); }
-      .route-label { writing-mode: horizontal-tb; letter-spacing: 8px; padding: 8px 0; font-size: 22px; }
-      .route-main { padding: 14px 12px; }
-      .station-row { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); gap: 6px; }
-      .station { padding: 10px 4px; }
-      .train-chip { grid-template-columns: 72px minmax(0, 1fr); }
-      .train-chip .chip-label { padding: 9px 6px; font-size: 15px; letter-spacing: 0; }
-      .train-chip .chip-value { padding: 9px 8px; white-space: nowrap; }
-    }
-
-    .mode-tabs.only-query { grid-template-columns: 1fr; }
-
-    /* ========== D 版美化（登記人超大 + fork 按鈕） ========== */
-    /* 登記人 input 加大加粗 + 置中 */
-    .hero-input-field {
-      font-size: 28px !important;
-      font-weight: 900 !important;
-      text-align: center !important;
-      letter-spacing: 3px !important;
-      padding: 20px 18px !important;
-      height: auto !important;
-    }
-    .hero-input-field:focus {
-      box-shadow: 0 0 0 5px rgba(184,134,79,0.22) !important;
-    }
-    /* 登記人輸入後，下面出現綠色小標籤 */
-    .hero-input-field:valid:not(:placeholder-shown) {
-      background: #f0f8f1 !important;
-      border-color: #2ea043 !important;
-    }
-
-    /* 搭車人卡片陰影加強 */
-    .passenger-card {
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08) !important;
-      border-radius: 20px !important;
-    }
-
-    /* fork 按鈕區塊：填完 1 位後出現的兩個大按鈕 */
-    .fork-wrap {
-      background: #fff;
-      border-radius: 18px;
-      padding: 22px 18px 20px;
-      margin: 20px 0 16px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-      border: 2px solid #e0e4ea;
-    }
-    .fork-title {
-      text-align: center;
-      font-size: 18px;
-      font-weight: 900;
-      color: #1b365d;
-      margin-bottom: 16px;
-    }
-    .fork-wrap .add-btn,
-    .fork-wrap .submit-btn {
-      display: block !important;
-      width: 100% !important;
-      margin: 8px 0 !important;
-      font-size: 20px !important;
-      padding: 20px 16px !important;
-      border-radius: 14px !important;
-      font-weight: 900 !important;
-    }
-    .fork-wrap .submit-btn {
-      background: linear-gradient(135deg, #2ea043 0%, #1a7a33 100%) !important;
-      color: #fff !important;
-      border: none !important;
-      box-shadow: 0 6px 20px rgba(46,160,67,0.35) !important;
-    }
-    .fork-wrap .submit-btn:hover {
-      background: linear-gradient(135deg, #248838 0%, #146028 100%) !important;
-    }
-    .fork-wrap .add-btn {
-      background: #fff !important;
-      color: #1b365d !important;
-      border: 3px dashed #1b365d !important;
-    }
-    .fork-wrap .add-btn:hover {
-      background: #e8f0fc !important;
-    }
-    .fork-or {
-      text-align: center;
-      color: #999;
-      font-size: 13px;
-      font-weight: 700;
-      margin: 6px 0;
-      position: relative;
-    }
-    .fork-or::before, .fork-or::after {
-      content: '';
-      display: inline-block;
-      width: 60px; height: 1px;
-      background: #e0e4ea;
-      vertical-align: middle;
-      margin: 0 10px;
-    }
-
-    /* 總位數提示 chip */
-    .fork-count-chip {
-      display: inline-block;
-      background: #f6b73c;
-      color: #1b365d;
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0 4px;
-    }
-  </style>
+<meta charset="utf-8">
+<title>高鐵車票登記與查詢</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="高鐵車票登記與查詢">
+<meta property="og:description" content="選好車次與票種，送出後可用姓名查詢登記與車位。">
+<meta property="og:image" content="https://drive.google.com/thumbnail?id=1QlyvWKBq9vM_vqpKHIZ62p0zefjl0V1g&amp;sz=w1600">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚄</text></svg>">
+<meta name="description" content="選好車次與票種，送出後可用姓名查詢登記與車位。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 顏色都在這裡，兩種風格各一組 */
+:root{
+  color-scheme:light;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --pop:cubic-bezier(.34,1.56,.64,1);
+  --bg:#efe8fb; --paper:#fff; --ink:#27113f; --soft:#65537c; --line:#dccff0; --tint:#f7f3fd;
+  --main:#4a1591; --deep:#2f0a63; --on:#fff; --accent:#f3bd4a; --accent-ink:#3a2200;
+  --ticket:#4a1591; --ticket-ink:#fff; --ticket-soft:#dccbf6; --ticket-line:rgba(255,255,255,.34);
+  --shadow:0 10px 28px rgba(58,18,112,.13);
+}
+:root[data-look=sky]{
+  --bg:#d6e9fd; --ink:#12294a; --soft:#4c6283; --line:#c3d8ef; --tint:#f1f7fe;
+  --main:#1b57b8; --deep:#113c86; --accent:#f07a2b; --accent-ink:#2b1000;
+  --ticket:#fff; --ticket-ink:#12294a; --ticket-soft:#4c6283; --ticket-line:#bcd2ea;
+  --shadow:0 10px 26px rgba(22,68,130,.13);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .16s var(--ease-out),background-color .2s ease,border-color .2s ease,color .2s ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{width:min(100%,900px);margin:auto;padding:0 16px 48px}
+h1,h2,h3,p{margin:0}
+
+/* 海報與標題 */
+.poster{margin:0 -16px;aspect-ratio:1672/941;background:var(--tint);overflow:hidden;position:relative}
+.poster img{width:100%;height:100%;object-fit:contain;display:block}
+@media(min-width:760px){.poster{margin:20px 0 0;border-radius:24px;box-shadow:var(--shadow)}}
+.track{height:54px;position:relative;overflow:hidden;margin:0 -16px;border-bottom:4px solid var(--main)}
+.track svg{position:absolute;right:16px;bottom:0;width:212px;height:42px;animation:arrive 1.5s var(--ease-out) both}
+@keyframes arrive{from{transform:translateX(-110vw)}}
+.head{padding:22px 0 20px}
+h1{font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.head p{margin-top:6px;color:var(--soft);font-weight:500}
+
+/* 登記／查詢切換 */
+.tabs{display:grid;grid-template-columns:1fr 1fr;position:relative;background:var(--paper);border-radius:18px;padding:5px;box-shadow:var(--shadow);margin-bottom:24px}
+.tabs::before{content:"";position:absolute;inset:5px 50% 5px 5px;border-radius:14px;background:var(--main);transition:transform .24s cubic-bezier(.2,.9,.3,1)}
+.tabs[data-on=query]::before{transform:translateX(100%)}
+.tabs button{position:relative;min-height:56px;border:0;background:none;font-weight:700;border-radius:14px;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--on)}
+
+/* 步驟 */
+.steps{display:flex;list-style:none;margin:0 0 20px;padding:0}
+.steps li{flex:1;text-align:center;font-size:16px;font-weight:500;color:var(--soft);position:relative}
+.steps i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--paper);border:2px solid var(--line);font-style:normal;font-weight:700;position:relative;z-index:1;transition:background-color .2s ease,color .2s ease}
+.steps li+li::before{content:"";position:absolute;top:16px;right:50%;width:100%;height:2px;background:var(--line)}
+.steps li.on,.steps li.done{color:var(--ink)}
+.steps li.on{font-weight:700}
+.steps li.on i,.steps li.done i{background:var(--main);border-color:var(--main);color:var(--on)}
+.steps li.on+li::before,.steps li.on::before,.steps li.done::before{background:var(--main)}
+.steps li.on+li::before{background:var(--line)}
+.pane{animation:next .24s var(--ease-out)}
+.pane.back{animation-name:prev}
+@keyframes next{from{opacity:0;transform:translateX(18px)}}
+@keyframes prev{from{opacity:0;transform:translateX(-18px)}}
+h2{font-size:26px;line-height:1.3;font-weight:900;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:4px 0 16px}
+
+/* 車票 */
+.dir{font-size:18px;font-weight:700;margin:18px 0 10px}
+.trains{display:grid;gap:16px}
+@media(min-width:760px){.trains{grid-template-columns:1fr 1fr}}
+.ticket{display:block;width:100%;text-align:left;padding:0;border:0;background:none;position:relative;filter:drop-shadow(0 8px 14px rgba(40,20,90,.16))}
+.ticket .top,.ticket .stub{background:var(--ticket);color:var(--ticket-ink);display:block}
+.ticket .top{border-radius:22px 22px 0 0;padding:18px 20px 16px;
+  -webkit-mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle 11px at 0 100%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 100%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.ticket .stub{border-radius:0 0 22px 22px;padding:14px 20px 16px;position:relative;margin-top:-1px;
+  -webkit-mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle 11px at 0 0,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 0,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.ticket .stub::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:2px dashed var(--ticket-line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.no{font-weight:700}
+.off{background:var(--accent);color:var(--accent-ink);font-weight:900;border-radius:8px;padding:2px 10px}
+.legs{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:12px}
+.legs b{display:block;font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.02em}
+.legs span span{font-size:18px;color:var(--ticket-soft);font-weight:500}
+.legs>span:last-child{text-align:right}
+.mid{white-space:nowrap;text-align:center;font-size:16px;color:var(--ticket-soft)}
+.mid::after{content:"";display:block;height:10px;margin-top:4px;background:linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat,radial-gradient(circle at 5px 5px,currentColor 4.5px,#0000 5px),radial-gradient(circle at calc(100% - 5px) 5px,currentColor 4.5px,#0000 5px)}
+.price{white-space:nowrap}.stub .half{text-wrap:balance}.stub .row .half{text-align:right;line-height:1.35}
+.price b{font-size:28px;font-weight:900;line-height:1.2}
+.price small,.half{font-size:16px;color:var(--ticket-soft)}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:12px;border-radius:14px;font-weight:700;border:2px solid var(--ticket-line);transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.ticket[aria-checked=true] .pick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ticket[aria-checked=true] .pick::before{content:"✓";font-weight:900;animation:pop .3s var(--pop)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.ticket::after{content:"";position:absolute;inset:-5px;border-radius:27px;border:3px solid var(--accent);opacity:0;transform:scale(.985);transition:opacity .2s ease,transform .2s var(--ease-out);pointer-events:none}
+.ticket[aria-checked=true]::after{opacity:1;transform:none}
+.none{width:100%;min-height:58px;border-radius:16px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.none[aria-checked=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+
+/* 說明 */
+.notes{background:var(--paper);border-radius:22px;padding:18px 20px;margin-top:24px;box-shadow:var(--shadow)}
+.notes h3{font-size:18px;font-weight:900;margin-bottom:4px}
+.notes ul{margin:0;padding:0;list-style:none}
+.notes li{padding:10px 0;border-top:1px solid var(--line)}
+.notes li:first-child{border:0}
+.notes b{font-weight:700}
+
+/* 表單 */
+.card{background:var(--paper);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label,.lab{display:block;font-weight:700;margin-bottom:8px}
+.lab{margin-top:18px}
+input[type=text],textarea{width:100%;min-height:58px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--tint);font-size:20px;transition:border-color .2s ease}
+input[type=text]:focus,textarea:focus{outline:0;border-color:var(--main);background:var(--paper)}
+input.bad{border-color:#c62828}
+textarea{min-height:96px;display:block;resize:vertical}
+.hint{font-size:16px;color:var(--soft);margin-top:8px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ph h3{font-size:18px;font-weight:900}
+.link{border:0;background:none;min-height:44px;padding:0 6px;color:var(--main);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:78px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--paper);text-align:left;line-height:1.35}
+.opt b{display:block;font-weight:700}
+.opt small{font-size:16px;color:var(--soft)}
+.opt[aria-checked=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+.opt[aria-checked=true] small{color:inherit}
+@media(min-width:760px){.types{grid-template-columns:repeat(4,1fr)}}
+.file{margin-top:12px;padding:14px;border-radius:14px;background:var(--tint)}
+.file input{width:100%;font-size:16px}
+.btn{display:block;width:100%;min-height:60px;border-radius:16px;border:2px solid var(--main);background:var(--main);color:var(--on);font-size:20px;font-weight:700;padding:10px 18px}
+.btn.ghost{background:var(--paper);color:var(--main)}
+.btn:disabled{opacity:.6;cursor:default}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:20px}
+.nav.one{grid-template-columns:1fr}
+.err{margin-top:14px;padding:14px 16px;border-radius:14px;background:#fdeaea;color:#8e1616;font-weight:700}
+
+/* 確認與成功 */
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.sum b{font-weight:700}.sum span{color:var(--soft);font-size:16px;grid-column:1/-1}
+.sum em{font-style:normal;font-weight:700;grid-row:1;grid-column:2}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px;font-weight:700}
+.total b{font-size:28px;font-weight:900}
+.ok{text-align:center;padding:26px 20px 0;overflow:hidden}
+.ok .mark{width:84px;height:84px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin:0 auto 14px;font-size:44px;font-weight:900;animation:pop .4s var(--pop)}
+.go{height:64px;margin:14px -20px 0;overflow:hidden;position:relative;border-bottom:4px solid var(--main)}
+.go svg{position:absolute;left:calc(50% - 106px);bottom:0;width:212px;height:42px;animation:arrive 1.6s .2s var(--ease-out) both}
+
+/* 查詢結果 */
+.st{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 14px;font-weight:700}
+.st span::before{content:"✓ "}.st .todo{color:var(--soft);font-weight:500}.st .todo::before{content:"○ "}
+.seat{display:flex;gap:22px}.seat b{font-size:28px;font-weight:900}
+.gone{opacity:.6}
+.closed{background:var(--main);color:var(--on);border-radius:22px;padding:18px 20px;margin-bottom:20px}
+.closed b{font-size:20px}
+.wait{padding:30px 0;text-align:center;color:var(--soft)}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--deep)}.btn.ghost:hover,.opt:not([aria-checked=true]):hover{background:var(--tint)}}
+@media(max-width:359px){.legs b{font-size:28px}.opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-property:opacity,color,background-color!important}.go svg{animation:none}}
+</style>
 </head>
-
 <body>
-  <div class="page">
-    <div class="ticket">
-
-      <div class="poster-top">
-        <img id="posterImg"
-          src="https://drive.google.com/thumbnail?id=1pQyiSIiMFo-8Vat92V8F56YumrBEixUP&sz=w1600"
-          alt="活動海報"
-          onload="this.parentNode.classList.add('poster-ready');"
-          onerror="this.parentNode.classList.add('poster-ready');this.style.display='none';document.getElementById('posterFallback').style.display='block';"
-        >
-        <div class="poster-loading">海報載入中…</div>
-        <div id="posterFallback" class="poster-fallback">
-          海報暫時讀不到。<br>
-          請確認 Google Drive 圖片權限已設為「知道連結的任何人可檢視」。
-        </div>
-      </div>
-
-      <div class="hero">
-        <div class="hero-layout">
-          <div>
-            <div class="hero-title" id="heroTitle">高鐵車票登記</div>
-            <div class="hero-subtitle" id="heroSubtitle">去程只有一個車次；回程有兩個車次，請依需求選擇。</div>
-          </div>
-
-          <div class="hsr-box">
-            <svg class="hsr-svg" viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" aria-label="高鐵卡通插圖">
-              <defs>
-                <linearGradient id="skyGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#f8fbff"/>
-                  <stop offset="100%" stop-color="#e9f3ff"/>
-                </linearGradient>
-                <linearGradient id="trainBody" x1="0" x2="1">
-                  <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="100%" stop-color="#f2f6fb"/>
-                </linearGradient>
-                <linearGradient id="orangeStripe" x1="0" x2="1">
-                  <stop offset="0%" stop-color="#f2a24a"/>
-                  <stop offset="100%" stop-color="#d97722"/>
-                </linearGradient>
-              </defs>
-
-              <rect x="0" y="0" width="900" height="250" rx="22" fill="url(#skyGrad)"/>
-
-              <g>
-                <rect x="40" y="198" width="820" height="8" rx="4" fill="#7589a3"/>
-                <rect x="52" y="214" width="796" height="8" rx="4" fill="#4f637d"/>
-              </g>
-
-              <g transform="translate(70,78)">
-                <path d="M0,72 C18,16 75,0 170,0 H505 C585,0 648,15 700,58 L735,90 C744,98 746,112 738,120 C730,129 716,132 704,132 H54 C20,132 -6,104 0,72 Z"
-                      fill="url(#trainBody)" stroke="#d7e0eb" stroke-width="4"/>
-
-                <path d="M123,46 H495 C557,46 602,55 639,84 L656,98 H120 C108,98 99,89 99,77 C99,60 108,46 123,46 Z"
-                      fill="#316cae"/>
-
-                <rect x="114" y="110" width="555" height="10" rx="5" fill="url(#orangeStripe)"/>
-
-                <g fill="#f9fcff">
-                  <rect x="145" y="57" width="58" height="22" rx="7"/>
-                  <rect x="217" y="57" width="58" height="22" rx="7"/>
-                  <rect x="289" y="57" width="58" height="22" rx="7"/>
-                  <rect x="361" y="57" width="58" height="22" rx="7"/>
-                  <rect x="433" y="57" width="58" height="22" rx="7"/>
-                  <rect x="505" y="57" width="58" height="22" rx="7"/>
-                </g>
-
-                <circle cx="176" cy="138" r="12" fill="#5f6d7d"/>
-                <circle cx="525" cy="138" r="12" fill="#5f6d7d"/>
-                <circle cx="632" cy="138" r="12" fill="#5f6d7d"/>
-              </g>
-
-              <g transform="translate(640,28)">
-                <rect x="0" y="0" width="170" height="56" rx="14" fill="#fff7e8" stroke="#d6b37a" stroke-width="3"/>
-                <text x="85" y="23" text-anchor="middle" font-size="16" font-weight="900" fill="#7b4b2a">台灣高鐵</text>
-                <text x="85" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5f9d">左營 ⇄ 台北</text>
-              </g>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div class="content">
-<div id="goRouteHint" class="back-box-title" style="display:none;">去程有多個車次，可依需求挑選</div>
-        <div id="goRouteContainer" class="route-box"><div class="route-loading">🚄 車次資料載入中…</div></div>
-
-        <div id="backRouteHint" class="back-box-title" style="display:none;">回程有多個車次，請擇一選擇</div>
-        <div id="backRouteContainer" class="back-box"></div>
-
-        <div id="registerClosedBox" class="important-notice" style="display:none;">
-          <div class="notice-title">🔒 登記已截止</div>
-          <div class="notice-item">
-            <span class="notice-icon">🙏</span>
-            <span>謝謝大家！已經登記的朋友，可以在下面輸入登記人姓名，查詢登記內容與車位。</span>
-          </div>
-        </div>
-
-        <div id="registerNotice" class="important-notice">
-          <div class="notice-title">⚠ 登記前請詳閱</div>
-          <div class="notice-item">
-            <span class="notice-icon">📝</span>
-            <span><strong>登記實名制</strong>　登記後我會幫大家統一購票，<strong>車票一經購買無法退票</strong>，請確認可以出席再登記 🙏</span>
-          </div>
-          <div class="notice-item">
-            <span class="notice-icon">🎫</span>
-            <span><strong>車票要統一上去申請</strong>　<strong>登記不代表一定申請得到</strong>，申請結果會再通知大家</span>
-          </div>
-          <div class="notice-item">
-            <span class="notice-icon">💰</span>
-            <span><strong>並請盡速付款</strong>（轉帳 or 付現 皆可）</span>
-          </div>
-          <div class="notice-item">
-            <span class="notice-icon">📅</span>
-            <span><strong>登記期限</strong>　即日起 ～ <strong>11/7（六）23:59</strong> 截止</span>
-          </div>
-        </div>
-
-        <div class="mode-tabs">
-          <button type="button" id="tabRegister" class="mode-btn" onclick="showSection('register')">我要登記</button>
-          <button type="button" id="tabQuery" class="mode-btn" onclick="showSection('query')">查詢登記 / 查詢車位</button>
-        </div>
-
-        <div id="registerSection" class="section">
-          <form id="ticketForm">
-            <div class="section-title"><span class="step-number">1</span>登記人資料</div>
-
-            <div class="hero-input">
-              <div class="hero-input-label">👤 登記人姓名</div>
-              <div class="hero-input-hint">⚠ 這是用來查詢及聯絡的關鍵欄位，請填寫真實姓名</div>
-              <input type="text" id="registerName" class="hero-input-field" required placeholder="請輸入您的姓名" oninput="syncFirstPassengerName(); revealStep2()" onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); revealStep2(); }">
-            </div>
-
-            <div id="step2Wrap" style="display:none">
-            <div class="section-title"><span class="step-number">2</span>搭車人資料</div>
-
-            <div class="step-flow">
-              <span class="step"><span class="hsr-icon">🚄</span>車票需求</span>
-              <span class="step-arrow">→</span>
-              <span class="step"><span class="hsr-icon">🚄</span>回程車次</span>
-              <span class="step-arrow">→</span>
-              <span class="step"><span class="hsr-icon">🚄</span>票種</span>
-            </div>
-
-            <div id="passengerList"></div>
-
-            <button type="button" class="add-btn" id="noteToggleBtn" onclick="openNote()">📝 有需要備註，請點這裡</button>
-            <div id="noteBox" style="display:none">
-              <label>備註</label>
-              <textarea id="note" placeholder="例如：同行家人、特殊需求、其他備註"></textarea>
-            </div>
-
-            <!-- Fork 按鈕區塊：填完 1 位後出現 -->
-            <div class="fork-wrap" id="forkWrap" style="display:none;">
-              <div class="fork-title">填好了嗎？接下來要…</div>
-
-              <button type="submit" id="submitBtn" class="submit-btn">
-                ✓ 送出登記<span id="submitCountChip" class="fork-count-chip">1 位</span>
-              </button>
-
-              <div class="fork-or">或</div>
-
-              <button type="button" class="add-btn" id="addPassengerBtn" onclick="addPassenger()">
-                ＋ 登記第 <span id="nextPassengerNum">2</span> 位搭車人
-              </button>
-            </div>
-
-            <div class="hint">
-              ※ 選擇敬老票、愛心票、孩童票時，系統會出現證件上傳欄位。<br>
-              ※ 證件非必填，不方便上傳也可以直接傳 LINE 給小秘書。<br>
-              ※ 送出後可用「登記人姓名」查詢登記 / 車位。
-            </div>
-            </div>
-
-            <div class="error" id="errorBox"></div>
-          </form>
-
-          <!-- successBox 放在 form 外，避免 form.display:none 時連帶看不到成功訊息和「再登記一位」按鈕 -->
-          <div class="success" id="successBox"></div>
-        </div>
-
-        <div id="querySection" class="section">
-          <div class="section-title">查詢登記 / 車位</div>
-
-          <label>姓名（登記人或搭車人都可以）</label>
-          <input type="text" id="searchName" placeholder="請輸入姓名">
-
-          <button type="button" id="queryBtn" class="query-btn" onclick="queryData()">查詢登記 / 車位</button>
-
-          <div class="seat-note">
-            <strong>📌 車廂 / 座位查詢說明</strong><br>
-            ※ 付款後，下面就會出現你的車卡（日期、車次、時間）。<br>
-            ※ 小秘書買好票、排好座位後，車卡上會出現幾車幾號。
-          </div>
-
-          <div class="error" id="queryErrorBox"></div>
-          <div class="summary" id="summaryBox"></div>
-          <div id="resultBox"></div>
-        </div>
-      </div>
-    </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="train" viewBox="0 0 212 42">
+  <path d="M0 6H146C176 6 196 20 209 34c3 4 1 8-4 8H0Z" fill="#fff"/><path d="M0 30H203l6 4c3 4 1 8-4 8H0Z" fill="#e6e9f0"/>
+  <path d="M0 27H199l5 4H0Z" fill="#f07a2b"/><path d="M157 12c13 2 24 8 32 14h-27c-4 0-7-2-7-6v-6c0-1 1-2 2-2Z" fill="#23304a"/>
+  <g fill="#23304a"><rect x="8" y="13" width="17" height="9" rx="3"/><rect x="32" y="13" width="17" height="9" rx="3"/><rect x="56" y="13" width="17" height="9" rx="3"/><rect x="80" y="13" width="17" height="9" rx="3"/><rect x="104" y="13" width="17" height="9" rx="3"/></g>
+  <path d="M130 10v28" stroke="#c4cad6" stroke-width="2"/>
+</symbol></svg>
+<main class="wrap">
+  <div class="poster" id="poster"><img id="posterImg" alt="活動海報"></div>
+  <div class="track" aria-hidden="true"><svg><use href="#train"/></svg></div>
+  <header class="head"><h1 id="title">高鐵車票登記</h1><p id="sub"></p></header>
+  <div id="closed" class="closed" hidden><b>登記已截止</b><br>已經登記的朋友，輸入姓名就能查登記內容和車位。</div>
+  <div class="tabs" id="tabs" role="tablist" hidden>
+    <button type="button" role="tab" id="tabReg">我要登記</button><button type="button" role="tab" id="tabQry">查登記／車位</button>
   </div>
+  <section id="reg" hidden><ol class="steps" id="steps"></ol><div id="pane"></div></section>
+  <section id="qry" hidden>
+    <h2>查登記和車位</h2><p class="lead">登記人或搭車人的姓名都可以查。</p>
+    <form class="card" id="qForm"><label for="qName">姓名</label><input type="text" id="qName" placeholder="請輸入姓名" autocomplete="name"><button class="btn" id="qBtn" style="margin-top:14px">查詢</button></form>
+    <div id="qErr" class="err" role="alert" hidden></div><div id="qOut" aria-live="polite"></div>
+    <p class="hint">付款後會出現車卡；買好票、排好座位後，車卡上會有幾車幾號。</p>
+  </section>
+  <div id="boot" class="wait">車次資料載入中…</div>
+</main>
+<script>
+{
+const API_URL='https://script.google.com/macros/s/AKfycbyPA9vkFre-Rungx12dbEVFsrWlxU00NPlx-QAAUoz6tubHGB3Ms9Yt6iaiGpiHYfT2NQ/exec';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+const money=n=>Number(n||0).toLocaleString('zh-TW');
+const TYPES=['全票','敬老票','愛心票','孩童票'];
+const DIR={go:'去程',back:'回程'};
+let C=null, files={};
+let S={tab:'reg',step:1,go:null,back:null,name:'',note:'',people:[],uid:0,submitId:null};
 
-  <script>
-    let passengerCount = 0;
-    window.appConfig = null;
+/* ---- 連線：跟舊版網頁用一樣的後端功能 ---- */
+function callServer(action,p={},ms=30000){
+  if(typeof google!=='undefined'&&google.script&&google.script.run)return new Promise((ok,no)=>{
+    const r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);
+    if(action==='getConfig')r.getConfig();
+    else if(action==='query')r.queryTicketsByName(p.name);
+    else if(action==='submit')r.submitTicketForm(p.formData);
+    else if(action==='cancel')r.requestCancel(p.name,p.row);
+  });
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),get=action==='getConfig';
+  return fetch(get?API_URL+'?action=getConfig':API_URL,get?{signal:ctl.signal}:{method:'POST',body:JSON.stringify({action,...p}),signal:ctl.signal})
+    .then(r=>r.text(),e=>{const x=new Error(e.name==='AbortError'?'連線逾時，網路好像比較慢':'網路連線失敗，請確認網路後再試一次');x.code=e.name==='AbortError'?'timeout':'network';throw x})
+    .then(t=>{let r=null;try{r=JSON.parse(t)}catch(e){}if(!r||!r.ok)throw new Error(r&&r.error||'系統忙碌中，請稍後再試');return r.data})
+    .finally(()=>clearTimeout(t));
+}
 
-    // ── 呼叫後端 ──
-    // 放在 GitHub Pages：用 fetch 打下面這個 Apps Script 網址；放在 Apps Script 裡（舊網址）：照舊用 google.script.run
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyPA9vkFre-Rungx12dbEVFsrWlxU00NPlx-QAAUoz6tubHGB3Ms9Yt6iaiGpiHYfT2NQ/exec';
+/* ---- 設定 ---- */
+function trainsOf(d){
+  const out=[],k=DIR[d];
+  for(let i=1;i<=3;i++){const g=f=>String(C[k+i+'_'+f]??'').trim();if(g('車次'))out.push({no:g('車次'),date:g('日期'),dep:g('出發時間'),arr:g('抵達時間'),off:g('折扣文字'),price:Number(g('全票價'))||0,tag:g('標籤')})}
+  return out;
+}
+const T={go:[],back:[]};
+const half=()=>Number(C['優待票_單程價'])||0;
+const from=d=>d==='go'?C['去程_出發站']:C['去程_抵達站'], to=d=>d==='go'?C['去程_抵達站']:C['去程_出發站'];
+const dirs=()=>['go','back'].filter(d=>T[d].length);
+const train=(d,no)=>T[d].find(t=>t.no===no);
+const need=p=>p.go&&p.back?'需要去回程車票':p.go?'只要去程車票':p.back?'只要回程車票':'';
+const cost=p=>dirs().reduce((s,d)=>{const t=train(d,p[d]);return s+(t&&p.type?(p.type==='全票'?t.price:half()):0)},0);
+function lasts(a,b){const m=x=>{const q=/^(\d+):(\d+)$/.exec(x);return q?q[1]*60+ +q[2]:NaN};let n=m(b)-m(a);if(isNaN(n))return'';if(n<0)n+=1440;return Math.floor(n/60)+'小時'+(n%60?n%60+'分':'')}
 
-    function onAppsScriptPage() {
-      return typeof google !== 'undefined' && google.script && google.script.run;
+/* ---- 畫面 ---- */
+function ticket(d,t,on){
+  return `<button type="button" class="ticket" role="radio" aria-checked="${on}" data-d="${d}" data-no="${esc(t.no)}">
+  <span class="top"><span class="row"><span class="no num">${esc(t.date)}　${esc(t.no)} 次</span>${t.off?`<span class="off">${esc(t.off)}</span>`:''}</span>
+  <span class="legs num"><span><b>${esc(t.dep)}</b><span>${esc(from(d))}</span></span><span class="mid">${lasts(t.dep,t.arr)}</span><span><b>${esc(t.arr)}</b><span>${esc(to(d))}</span></span></span></span>
+  <span class="stub"><span class="row num"><span class="price"><small>全票</small> <b>${money(t.price)}</b> <small>元</small></span>${half()?`<span class="half">敬老、愛心、孩童<br>每位 ${money(half())} 元</span>`:''}</span>
+  ${t.tag?`<span class="half">${esc(t.tag)}</span>`:''}<span class="pick">${on?'已選這班':'選這班'}</span></span></button>`;
+}
+function notes(){
+  const li=['<b>實名登記。</b>車票由小秘書統一購買，<b>買了就不能退票</b>，確定可以出席再登記。',
+    '<b>登記不代表一定申請得到，</b>結果會再通知大家。',
+    esc(C['成團說明']||'指定車次優惠票要滿 11 人以上才能購買。'),'<b>登記後請盡快付款，</b>轉帳或付現都可以。'];
+  if(C['登記期限'])li.push('<b>登記期限：</b>'+esc(C['登記期限']));
+  return `<div class="notes"><h3>登記前請先看</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+function drawSteps(){$('steps').innerHTML=['選車次','填姓名','確認送出'].map((x,i)=>`<li class="${S.step===i+1?'on':S.step>i+1?'done':''}"${S.step===i+1?' aria-current="step"':''}><i>${S.step>i+1?'✓':i+1}</i>${x}</li>`).join('')}
+function pane(html,back){const p=$('pane');p.innerHTML=`<div class="pane${back?' back':''}">${html}<div id="err" class="err" role="alert" hidden></div></div>`}
+function fail(msg,el){const e=$('err');e.textContent=msg;e.hidden=false;if(el){el.classList.add('bad');el.focus()}else e.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function step1(back){
+  const two=dirs().length>1;
+  pane(`<h2>${two?'選你要搭的車':'選一班車'}</h2><p class="lead">${two?'去程和回程分開選。':'同行的人搭不同班，下一步可以改。'}</p>`+
+  dirs().map(d=>`${two?`<div class="dir">${DIR[d]}　${esc(from(d))} → ${esc(to(d))}</div>`:''}<div class="trains" role="radiogroup" aria-label="${DIR[d]}車次">${T[d].map(t=>ticket(d,t,S[d]===t.no)).join('')}${two?`<button type="button" class="none" role="radio" aria-checked="${S[d]===''}" data-d="${d}" data-no="">不用${DIR[d]}</button>`:''}</div>`).join('')+
+  `<div class="nav one"><button type="button" class="btn" id="next">下一步</button></div>`+notes(),back);
+  $('pane').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+    S[b.dataset.d]=b.dataset.no;$('err').hidden=true;
+    b.parentNode.querySelectorAll('[data-d]').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);const k=x.querySelector('.pick');if(k)k.textContent=on?'已選這班':'選這班'});
+  });
+  $('next').onclick=()=>{
+    for(const d of dirs())if(S[d]==null)return fail(two?'請選'+DIR[d]+'車次，不用的話請按「不用'+DIR[d]+'」':'請先選一班車');
+    if(!S.go&&!S.back)return fail('去程和回程至少要選一趟');
+    if(!S.people.length)add();
+    S.people.forEach(p=>{if(!p.own){p.go=S.go;p.back=S.back}});
+    to_(2);
+  };
+}
+function add(){S.people.push({id:++S.uid,name:S.people.length?'':S.name,type:S.people.length?'':'全票',go:S.go,back:S.back,own:false})}
+function person(p,i){
+  const pick=dirs().filter(d=>T[d].length>1||dirs().length>1);
+  return `<div class="card" data-p="${p.id}"><div class="ph"><h3>第 ${i+1} 位搭車人</h3>${i?'<button type="button" class="link" data-del>刪除</button>':''}</div>
+  <label for="n${p.id}">搭車人姓名</label><input type="text" id="n${p.id}" value="${esc(p.name)}" placeholder="請輸入真實姓名" autocomplete="off">
+  <div class="lab">票種</div><div class="opts types" role="radiogroup" aria-label="票種">${TYPES.map(t=>`<button type="button" class="opt" role="radio" aria-checked="${p.type===t}" data-type="${t}"><b>${t}</b><small>${esc(C[t+'_適用對象']||'')}</small></button>`).join('')}</div>
+  <div class="file" ${p.type&&p.type!=='全票'?'':'hidden'}><label for="f${p.id}">證件照片（可以不傳）</label><input type="file" id="f${p.id}" accept="image/*,.pdf"><div class="hint">${files[p.id]?'已選：'+esc(files[p.id].name):'不方便上傳，也可以傳 LINE 給小秘書。'}</div></div>
+  ${pick.map(d=>`<div class="lab">${DIR[d]}搭哪一班</div><div class="opts num" role="radiogroup" aria-label="${DIR[d]}車次">${T[d].map(t=>`<button type="button" class="opt" role="radio" aria-checked="${p[d]===t.no}" data-pd="${d}" data-no="${esc(t.no)}"><b>${esc(t.dep)} 發車</b><small>${esc(t.no)} 次</small></button>`).join('')}${dirs().length>1?`<button type="button" class="opt" role="radio" aria-checked="${!p[d]}" data-pd="${d}" data-no=""><b>不用${DIR[d]}</b></button>`:''}</div>`).join('')}</div>`;
+}
+function step2(back){
+  pane(`<h2>誰要搭車？</h2><p class="lead">每一位都要填真實姓名。</p>
+  <div class="card"><label for="reg0">登記人姓名（你的名字）</label><input type="text" id="reg0" value="${esc(S.name)}" placeholder="請輸入您的姓名" autocomplete="name"><p class="hint">之後查登記和車位，就用這個名字。</p></div>
+  <div id="ppl"></div><button type="button" class="btn ghost" id="more">＋ 再加一位搭車人</button>
+  <div class="card" style="margin-top:16px"><label for="note">備註（可以不填）</label><textarea id="note" placeholder="例如：想跟誰坐一起">${esc(S.note)}</textarea></div>
+  <div class="nav"><button type="button" class="btn ghost" id="prev">上一步</button><button type="button" class="btn" id="next">下一步</button></div>`,back);
+  $('reg0').oninput=e=>{const old=S.name;S.name=e.target.value;e.target.classList.remove('bad');const f=S.people[0];if(f&&(f.name===old||!f.name)){f.name=S.name;$('n'+f.id).value=S.name;$('n'+f.id).classList.remove('bad')}};
+  $('note').oninput=e=>S.note=e.target.value;
+  $('more').onclick=()=>{add();const p=S.people.at(-1);$('ppl').insertAdjacentHTML('beforeend',person(p,S.people.length-1));wire(p);$('n'+p.id).focus()};
+  $('prev').onclick=()=>to_(1);
+  $('next').onclick=()=>{
+    if(!S.name.trim())return fail('請填登記人姓名',$('reg0'));
+    for(const [i,p] of S.people.entries()){
+      if(!p.name.trim())return fail(`請填第 ${i+1} 位搭車人的姓名`,$('n'+p.id));
+      if(!p.type)return fail(`請選第 ${i+1} 位（${p.name}）的票種`);
+      if(!need(p))return fail(`請選第 ${i+1} 位（${p.name}）的車次`);
     }
-
-    function callServer(action, payload, timeoutMs) {
-      payload = payload || {};
-      if (onAppsScriptPage()) {
-        return new Promise(function(resolve, reject) {
-          const run = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
-          if (action === 'getConfig') run.getConfig();
-          else if (action === 'query') run.queryTicketsByName(payload.name);
-          else if (action === 'submit') run.submitTicketForm(payload.formData);
-          else if (action === 'cancel') run.requestCancel(payload.name, payload.row);
-        });
-      }
-
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(function() { ctrl.abort(); }, timeoutMs || 30000) : null;
-      const isGet = action === 'getConfig';
-      // POST 用預設的 text/plain，瀏覽器才不會先送 OPTIONS 預檢（Apps Script 不回預檢）
-      const opts = isGet ? { method: 'GET' } : { method: 'POST', body: JSON.stringify(Object.assign({ action: action }, payload)) };
-      if (ctrl) opts.signal = ctrl.signal;
-
-      return fetch(isGet ? API_URL + '?action=' + action : API_URL, opts)
-        .then(function(r) { return r.text(); })
-        .catch(function(err) {
-          const timeout = err && err.name === 'AbortError';
-          const e = new Error(timeout ? '連線逾時，網路好像比較慢' : '網路連線失敗，請確認網路後再試一次');
-          e.code = timeout ? 'timeout' : 'network';
-          throw e;
-        })
-        .then(function(text) {
-          let res = null;
-          try { res = JSON.parse(text); } catch (x) {}
-          if (!res) throw new Error('系統忙碌中，請稍後再試');
-          if (!res.ok) throw new Error(res.error || '系統忙碌中，請稍後再試');
-          return res.data;
-        })
-        .finally(function() { if (timer) clearTimeout(timer); });
-    }
-
-    function buildTrainList(c, prefix) {
-      const list = [];
-      for (let i = 1; i <= 3; i++) {
-        const no = String(c[prefix + i + '_車次'] || '').trim();
-        if (!no) continue;
-        list.push({
-          index: i,
-          no: no,
-          date: String(c[prefix + i + '_日期'] || '').trim(),
-          depart: String(c[prefix + i + '_出發時間'] || '').trim(),
-          arrive: String(c[prefix + i + '_抵達時間'] || '').trim(),
-          discount: String(c[prefix + i + '_折扣文字'] || '').trim(),
-          price: Number(c[prefix + i + '_全票價']) || 0,
-          tag: String(c[prefix + i + '_標籤'] || '').trim()
-        });
-      }
-      return list;
-    }
-
-    function getFallbackConfig() {
-      const c = {
-        '海報_DriveID': '',
-        '網頁標題': '高鐵車票登記',
-        '網頁副標': '請依需求選擇去程與回程車票。',
-        '去程_出發站': '左營',
-        '去程_抵達站': '台北',
-        '去程_方向': '北上',
-        '回程_方向': '南下',
-        '去程1_車次': '818', '去程1_日期': '', '去程1_出發時間': '10:25', '去程1_抵達時間': '12:39',
-        '去程1_折扣文字': '6折', '去程1_全票價': 890, '去程1_標籤': '',
-        '回程1_車次': '675', '回程1_日期': '', '回程1_出發時間': '18:46', '回程1_抵達時間': '20:45',
-        '回程1_折扣文字': '7折', '回程1_全票價': 1040, '回程1_標籤': '早點・可以回道場',
-        '回程2_車次': '853', '回程2_日期': '', '回程2_出發時間': '19:11', '回程2_抵達時間': '21:25',
-        '回程2_折扣文字': '6折', '回程2_全票價': 890, '回程2_標籤': '晚班・最便宜',
-        '全票_適用對象': '一般成人',
-        '敬老票_適用對象': '65 歲以上長者',
-        '愛心票_適用對象': '身心障礙者',
-        '孩童票_適用對象': '6 ～ 12 歲兒童',
-        '優待票_單程價': 745
-      };
-      c.goTrains = buildTrainList(c, '去程');
-      c.backTrains = buildTrainList(c, '回程');
-      return c;
-    }
-
-    function applyConfig(config) {
-      let c = config || getFallbackConfig();
-      // 後端傳回時可能沒帶 train 陣列（舊版相容）
-      if (!c.goTrains) c.goTrains = buildTrainList(c, '去程');
-      if (!c.backTrains) c.backTrains = buildTrainList(c, '回程');
-      window.appConfig = c;
-      renderPoster();
-      renderHero();
-      renderTopRoutes();
-      applyRegistrationSwitch(c);
-    }
-
-    // 「車票設定」的登記開關＝關閉：拿掉登記入口，直接顯示查詢
-    function applyRegistrationSwitch(c) {
-      const closed = String(c['登記開關'] || '').trim() === '關閉';
-      document.getElementById('registerNotice').style.display = closed ? 'none' : '';
-      document.getElementById('registerClosedBox').style.display = closed ? '' : 'none';
-      document.getElementById('tabRegister').style.display = closed ? 'none' : '';
-      document.querySelector('.mode-tabs').classList.toggle('only-query', closed);
-      if (closed) showSection('query');
-    }
-
-    function renderPoster() {
-      const raw = String(window.appConfig['海報_DriveID'] || '').trim();
-      if (!raw) {
-        // 設定表沒填海報：不顯示海報，也別一直停在「海報載入中」
-        const none = document.getElementById('posterImg');
-        if (none) {
-          none.removeAttribute('src');
-          none.parentNode.classList.add('poster-ready');
-        }
-        return;
-      }
-      // 容錯：使用者可能貼 ID、/file/d/ID/view、open?id=ID、uc?id=ID 任何格式
-      let id = raw;
-      const m1 = raw.match(/\/file\/d\/([^\/\?#&]+)/);
-      const m2 = raw.match(/[?&]id=([^&]+)/);
-      if (m1) id = m1[1];
-      else if (m2) id = m2[1];
-      const img = document.getElementById('posterImg');
-      if (img) {
-        const want = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600';
-        if (img.getAttribute('src') !== want) {
-          img.style.display = '';
-          const fb = document.getElementById('posterFallback');
-          if (fb) fb.style.display = 'none';
-          img.src = want;
-        }
-      }
-    }
-
-    function renderHero() {
-      const c = window.appConfig;
-      const t = document.getElementById('heroTitle');
-      const s = document.getElementById('heroSubtitle');
-      if (t) t.textContent = c['網頁標題'];
-      if (s) s.textContent = c['網頁副標'];
-    }
-
-    function buildRouteCardHtml(train, direction, idx, totalCount) {
-      const c = window.appConfig;
-      const isGo = direction === 'go';
-      const labelNumerals = ['①', '②', '③'];
-      const labelText = (isGo ? '去程' : '回程') + (totalCount > 1 ? labelNumerals[idx] || '' : '');
-      const from = isGo ? c['去程_出發站'] : c['去程_抵達站'];
-      const to = isGo ? c['去程_抵達站'] : c['去程_出發站'];
-      const cardClass = isGo ? 'go-card' : 'back-card';
-      const dir = isGo ? c['去程_方向'] : c['回程_方向'];
-
-      const dateChip = train.date ? `
-        <span class="train-chip">
-          <span class="chip-label">日期</span>
-          <span class="chip-value">${escapeHtml(train.date)}</span>
-        </span>` : '';
-
-      // 半票（敬老／愛心／孩童）＝「車票設定」的 優待票_單程價
-      const halfPrice = Number(c['優待票_單程價']) || 0;
-      const halfChip = halfPrice ? `
-              <span class="train-chip train-chip-fare">
-                <span class="chip-label">半票</span>
-                <span class="chip-value">${halfPrice}元</span>
-              </span>` : '';
-
-      return `
-        <div class="route-card ${cardClass}">
-          <div class="route-label">${labelText}</div>
-          <div class="route-main">
-            <div class="station-row">
-              <div class="station">
-                <span class="station-small">出發</span>
-                <strong>${escapeHtml(from)}</strong>
-              </div>
-              <div class="arrow">→</div>
-              <div class="station">
-                <span class="station-small">抵達</span>
-                <strong>${escapeHtml(to)}</strong>
-              </div>
-            </div>
-            <div class="train-info-chips">
-              <span class="train-chip">
-                <span class="chip-label">${escapeHtml(dir)}</span>
-                <span class="chip-value">車次 ${escapeHtml(train.no)}</span>
-              </span>
-              ${dateChip}
-              <span class="train-chip">
-                <span class="chip-label">時間</span>
-                <span class="chip-value">${escapeHtml(train.depart)} → ${escapeHtml(train.arrive)}</span>
-              </span>
-              <span class="train-chip train-chip-fare">
-                <span class="chip-label">票價</span>
-                <span class="chip-value">${escapeHtml(train.discount)} ${train.price}元</span>
-              </span>
-              ${halfChip}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderTopRoutes() {
-      const c = window.appConfig;
-      const goTrains = c.goTrains || [];
-      const backTrains = c.backTrains || [];
-
-      const goContainer = document.getElementById('goRouteContainer');
-      const backContainer = document.getElementById('backRouteContainer');
-
-      if (goContainer) {
-        goContainer.innerHTML = goTrains.map((t, i) => buildRouteCardHtml(t, 'go', i, goTrains.length)).join('');
-      }
-      if (backContainer) {
-        backContainer.innerHTML = backTrains.map((t, i) => buildRouteCardHtml(t, 'back', i, backTrains.length)).join('');
-      }
-
-      const goHint = document.getElementById('goRouteHint');
-      const backHint = document.getElementById('backRouteHint');
-      if (goHint) goHint.style.display = goTrains.length > 1 ? '' : 'none';
-      if (backHint) backHint.style.display = backTrains.length > 1 ? '' : 'none';
-    }
-
-    // 一開頁就去拿設定（不用 window.onload：那會等海報圖片下載完才開始）
-    loadConfig(1);
-
-    function loadConfig(attempt) {
-      callServer('getConfig', null, 25000).then(function(config) {
-        applyConfig(config);
-        addPassenger();
-        revealStep2();
-        applyAppHash();
-      }, function() {
-        // 第一次失敗多半是後端剛睡醒比較慢 → 自動再試一次；兩次都失敗才請對方重新整理（不要秀寫死的舊車次）
-        if (attempt < 2) {
-          loadConfig(attempt + 1);
-          return;
-        }
-        showConfigError();
-      });
-    }
-
-    // 2026-11-25 皇家 APP「我的高鐵」打開時帶名字：#q&name=王小美（查我的車票）／#reg&name=王小美（我要登記）
-    function applyAppHash() {
-      const h = String(location.hash || '').replace(/^#/, '');
-      if (!h) return;
-      const parts = {};
-      h.split('&').forEach(function(x) { const i = x.indexOf('='); if (i < 0) parts[x] = true; else { try { parts[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } catch (e) {} } });
-      const name = String(parts.name || '').trim().slice(0, 40);
-      if (!name) return;
-      const reg = document.getElementById('registerName'), q = document.getElementById('searchName');
-      if (reg && !reg.value) { reg.value = name; try { syncFirstPassengerName(); revealStep2(); } catch (e) {} }
-      if (q && !q.value) q.value = name;
-      const closed = window.appConfig && String(window.appConfig['登記開關'] || '').trim() === '關閉';
-      if (parts.q || closed) {
-        showSection('query'); queryData();
-        setTimeout(function() { const s = document.getElementById('querySection'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
-      } else if (parts.reg) {
-        showSection('register');
-        setTimeout(function() { const s = document.getElementById('registerSection'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
-      }
-    }
-
-    function showConfigError() {
-      const go = document.getElementById('goRouteContainer');
-      const back = document.getElementById('backRouteContainer');
-      if (go) go.innerHTML = '<div class="load-error">⚠ 車次資料載入失敗（網路可能不穩）<br><button type="button" class="query-btn" onclick="location.reload()">重新整理</button></div>';
-      if (back) back.innerHTML = '';
-      const poster = document.getElementById('posterImg');
-      if (poster && !poster.getAttribute('src')) poster.parentNode.classList.add('poster-ready');
-    }
-
-    function showSection(type) {
-      const registerSection = document.getElementById('registerSection');
-      const querySection = document.getElementById('querySection');
-      const tabRegister = document.getElementById('tabRegister');
-      const tabQuery = document.getElementById('tabQuery');
-
-      if (type === 'register') {
-        registerSection.classList.add('active');
-        querySection.classList.remove('active');
-        tabRegister.classList.add('active');
-        tabQuery.classList.remove('active');
-      } else {
-        registerSection.classList.remove('active');
-        querySection.classList.add('active');
-        tabRegister.classList.remove('active');
-        tabQuery.classList.add('active');
-      }
-    }
-
-    // 備註預設收起來，按按鈕才出現
-    function openNote() {
-      document.getElementById('noteBox').style.display = '';
-      document.getElementById('noteToggleBtn').style.display = 'none';
-      document.getElementById('note').focus();
-    }
-
-    // 登記人姓名填了才出現「2 搭車人資料」以下的內容
-    function revealStep2() {
-      const wrap = document.getElementById('step2Wrap');
-      // 車次設定還沒讀到就先不展開（讀到後 loadConfig 會再叫一次）
-      if (wrap && window.appConfig && document.getElementById('registerName').value.trim()) wrap.style.display = '';
-    }
-
-    function syncFirstPassengerName() {
-      const registerName = document.getElementById('registerName').value.trim();
-      const preview = registerName || '（尚未填寫）';
-
-      // 更新所有搭車人卡片的「同登記人姓名」預覽 + 已選 register 的姓名 input
-      document.querySelectorAll('.passenger-card').forEach(function(card) {
-        const previewEl = card.querySelector('.registerNamePreview');
-        if (previewEl) previewEl.textContent = preview;
-
-        const source = card.querySelector('input[name^="nameSource_"]:checked');
-        if (source && source.value === 'register') {
-          const nameInput = card.querySelector('.passengerName');
-          if (nameInput) nameInput.value = registerName;
-        }
-
-        updatePhaseVisibility(card);
-      });
-    }
-
-    function handleNameSourceChange(input) {
-      const card = input.closest('.passenger-card');
-      const nameInput = card.querySelector('.passengerName');
-
-      if (input.value === 'register') {
-        const registerName = document.getElementById('registerName').value.trim();
-        nameInput.value = registerName;
-        nameInput.readOnly = true;
-        nameInput.classList.add('hidden-name-input');
-      } else {
-        nameInput.readOnly = false;
-        nameInput.classList.remove('hidden-name-input');
-        nameInput.value = '';
-        setTimeout(function() { nameInput.focus(); }, 50);
-      }
-
-      updatePhaseVisibility(card);
-    }
-
-    function updatePhaseVisibility(card) {
-      if (!card) return;
-
-      const mode = card.dataset.mode || 'custom';
-
-      // pending 模式：只顯示選擇模式區
-      if (mode === 'pending') {
-        togglePhase(card, '.phase-mode', true);
-        togglePhase(card, '.phase-name', false);
-        togglePhase(card, '.phase-need', false);
-        togglePhase(card, '.phase-go', false);
-        togglePhase(card, '.phase-back', false);
-        togglePhase(card, '.phase-type', false);
-        updatePassengerSummary(card);
-        updateAddButton();
-        return;
-      }
-
-      // copy 模式：選好複製、只露姓名讓對方填，其它階段隱藏（值已自動帶入）
-      if (mode === 'copy') {
-        togglePhase(card, '.phase-mode', false);
-        togglePhase(card, '.phase-name', true);
-        togglePhase(card, '.phase-need', false);
-        togglePhase(card, '.phase-go', false);
-        togglePhase(card, '.phase-back', false);
-        togglePhase(card, '.phase-type', false);
-        updatePassengerSummary(card);
-        updateAddButton();
-        return;
-      }
-
-      // custom 模式（或第 1 位）：照漸進式流程
-      togglePhase(card, '.phase-mode', false);
-      togglePhase(card, '.phase-name', true);
-
-      // 姓名是否決定好？
-      const nameInput = card.querySelector('.passengerName');
-      const nameDecided = nameInput && nameInput.value.trim() !== '';
-
-      const needInput = card.querySelector('input[name^="ticketNeed_"]:checked');
-      const needValue = needInput ? needInput.value : '';
-
-      const c = window.appConfig || getFallbackConfig();
-      const goTrainsLen = (c.goTrains || []).length;
-      const backTrainsLen = (c.backTrains || []).length;
-
-      const needsGo = needValue === '只要去程車票' || needValue === '需要去回程車票';
-      const needsBack = needValue === '只要回程車票' || needValue === '需要去回程車票';
-
-      const goInput = card.querySelector('input[name^="goTrain_"]:checked');
-      const backInput = card.querySelector('input[name^="backTrain_"]:checked');
-      const goReady = !needsGo || !!goInput || goTrainsLen <= 1;
-      const backReady = !needsBack || !!backInput || backTrainsLen <= 1;
-
-      togglePhase(card, '.phase-need', nameDecided);
-      togglePhase(card, '.phase-go', nameDecided && needsGo && goTrainsLen > 1);
-      togglePhase(card, '.phase-back', nameDecided && needsBack && backTrainsLen > 1);
-      togglePhase(card, '.phase-type', nameDecided && !!needValue && goReady && backReady);
-
-      updatePassengerSummary(card);
-      updateAddButton();
-    }
-
-    function togglePhase(card, selector, show) {
-      const el = card.querySelector(selector);
-      if (!el) return;
-      if (show) {
-        el.classList.remove('phase-locked');
-      } else {
-        el.classList.add('phase-locked');
-      }
-    }
-
-    function updateAddButton() {
-      // 新版：改成控制整個 fork-wrap（送出 + 加人兩個大按鈕一起 show/hide）
-      updateForkWrap();
-    }
-
-    function isCardComplete(card) {
-      if (!card) return false;
-      const mode = card.dataset.mode || 'custom';
-      // pending 模式：還沒選模式，不算完成
-      if (mode === 'pending') return false;
-
-      // 姓名
-      const nameInput = card.querySelector('.passengerName');
-      if (!nameInput || !nameInput.value.trim()) return false;
-
-      // copy 模式：已複製第 1 位設定，只要姓名有就算完成
-      if (mode === 'copy') return true;
-
-      // custom 模式：需求、票種必須都有
-      const needInput = card.querySelector('input[name^="ticketNeed_"]:checked');
-      if (!needInput) return false;
-      const typeInput = card.querySelector('input[name^="ticketType_"]:checked');
-      if (!typeInput) return false;
-
-      // 若需要去程或回程，對應車次要選（唯一車次例外）
-      const needValue = needInput.value;
-      const needsGo = needValue === '只要去程車票' || needValue === '需要去回程車票';
-      const needsBack = needValue === '只要回程車票' || needValue === '需要去回程車票';
-      const c = window.appConfig || getFallbackConfig();
-      const goLen = (c.goTrains || []).length;
-      const backLen = (c.backTrains || []).length;
-
-      if (needsGo && goLen > 1 && !card.querySelector('input[name^="goTrain_"]:checked')) return false;
-      if (needsBack && backLen > 1 && !card.querySelector('input[name^="backTrain_"]:checked')) return false;
-
-      return true;
-    }
-
-    function updateForkWrap() {
-      const wrap = document.getElementById('forkWrap');
-      if (!wrap) return;
-
-      const cards = document.querySelectorAll('.passenger-card');
-      if (cards.length === 0) { wrap.style.display = 'none'; return; }
-
-      // 所有卡片都要是「完成」狀態，fork-wrap 才顯示
-      let allComplete = true;
-      cards.forEach(function(c) { if (!isCardComplete(c)) allComplete = false; });
-
-      if (!allComplete) { wrap.style.display = 'none'; return; }
-
-      wrap.style.display = '';
-      // 更新「送出 N 位」和「登記第 N+1 位」
-      const countChip = document.getElementById('submitCountChip');
-      if (countChip) countChip.textContent = cards.length + ' 位';
-      const nextNum = document.getElementById('nextPassengerNum');
-      if (nextNum) nextNum.textContent = String(cards.length + 1);
-    }
-
-    function copyFromPassenger1(btn) {
-      const card = btn.closest('.passenger-card');
-      const firstCard = document.querySelector('.passenger-card');
-      if (!firstCard || firstCard === card) return;
-
-      // 把第 1 位的 4 個 radio 選擇複製到當前卡片
-      ['ticketNeed', 'goTrain', 'backTrain', 'ticketType'].forEach(function(prefix) {
-        const sourceRadio = firstCard.querySelector('input[name^="' + prefix + '_"]:checked');
-        if (!sourceRadio) return;
-        const targetRadio = card.querySelector('input[name^="' + prefix + '_"][value="' + sourceRadio.value + '"]');
-        if (targetRadio) targetRadio.checked = true;
-      });
-
-      // 同步去程/回程的 disabled 狀態
-      const needInput = card.querySelector('input[name^="ticketNeed_"]:checked');
-      if (needInput) {
-        const needsGo = needInput.value === '只要去程車票' || needInput.value === '需要去回程車票';
-        const needsBack = needInput.value === '只要回程車票' || needInput.value === '需要去回程車票';
-        card.querySelectorAll('input[name^="goTrain_"]').forEach(function(r) { r.disabled = !needsGo; });
-        card.querySelectorAll('input[name^="backTrain_"]').forEach(function(r) { r.disabled = !needsBack; });
-      }
-
-      card.dataset.mode = 'copy';
-      updatePhaseVisibility(card);
-      focusPassengerName(card);
-    }
-
-    function useCustomMode(btn) {
-      const card = btn.closest('.passenger-card');
-      card.dataset.mode = 'custom';
-      updatePhaseVisibility(card);
-      focusPassengerName(card);
-    }
-
-    // 選完「跟第 1 位一樣／自己選擇」→ 游標直接放到姓名欄（手機會跳出鍵盤）
-    function focusPassengerName(card) {
-      const nameInput = card.querySelector('.passengerName');
-      if (nameInput && !nameInput.value) setTimeout(function() { nameInput.focus(); }, 50);
-    }
-
-    function handleTicketNeedChange(input) {
-      const card = input.closest('.passenger-card');
-      const goInputs = card.querySelectorAll('input[name^="goTrain_"]');
-      const backInputs = card.querySelectorAll('input[name^="backTrain_"]');
-
-      const needsGo = input.value === '只要去程車票' || input.value === '需要去回程車票';
-      const needsBack = input.value === '只要回程車票' || input.value === '需要去回程車票';
-
-      goInputs.forEach(item => {
-        item.disabled = !needsGo;
-        if (!needsGo) item.checked = false;
-      });
-      // 單一車次時自動勾選
-      if (needsGo && goInputs.length === 1) goInputs[0].checked = true;
-
-      backInputs.forEach(item => {
-        item.disabled = !needsBack;
-        if (!needsBack) item.checked = false;
-      });
-      if (needsBack && backInputs.length === 1) backInputs[0].checked = true;
-
-      updatePhaseVisibility(card);
-    }
-
-    function toggleDocumentBox(input) {
-      const card = input.closest('.passenger-card');
-      const box = card.querySelector('.document-box');
-      const fileInput = card.querySelector('.documentFile');
-      const needDocument = input.value === '敬老票' || input.value === '愛心票' || input.value === '孩童票';
-
-      if (box) {
-        box.style.display = needDocument ? 'block' : 'none';
-      }
-
-      if (!needDocument && fileInput) {
-        fileInput.value = '';
-      }
-
-      updatePassengerSummary(card);
-      // 第 1 位選好票種後才出現「＋ 新增一位搭車人」→ 這裡也要更新（之前漏了，按鈕一直不出現）
-      updateAddButton();
-    }
-
-    function updatePassengerSummary(card) {
-      if (!card) return;
-
-      const needInput = card.querySelector('input[name^="ticketNeed_"]:checked');
-      const goInput = card.querySelector('input[name^="goTrain_"]:checked');
-      const backInput = card.querySelector('input[name^="backTrain_"]:checked');
-      const typeInput = card.querySelector('input[name^="ticketType_"]:checked');
-
-      const needValue = needInput ? needInput.value : '';
-      const goValue = goInput ? goInput.value : '';
-      const backValue = backInput ? backInput.value : '';
-      const typeValue = typeInput ? typeInput.value : '';
-
-      // 「目前選擇」等有選了車票需求或票種才出現
-      const summaryBox = card.querySelector('.passenger-summary');
-      if (summaryBox) summaryBox.style.display = (needValue || typeValue) ? '' : 'none';
-
-      const needTag = card.querySelector('.summary-need');
-      const goTag = card.querySelector('.summary-go');
-      const backTag = card.querySelector('.summary-back');
-      const typeTag = card.querySelector('.summary-type');
-      const priceTag = card.querySelector('.summary-price');
-
-      const c = window.appConfig || getFallbackConfig();
-      const goTrainsLen = (c.goTrains || []).length;
-      const backTrainsLen = (c.backTrains || []).length;
-
-      if (needTag) {
-        if (needValue) {
-          const labels = {
-            '只要去程車票': '⬆ 只要去程',
-            '只要回程車票': '⬇ 只要回程',
-            '需要去回程車票': '⇅ 去回程都要'
-          };
-          needTag.textContent = labels[needValue] || needValue;
-          needTag.classList.remove('empty');
-        } else {
-          needTag.textContent = '尚未選擇車票需求';
-          needTag.classList.add('empty');
-        }
-      }
-
-      if (goTag) {
-        const needsGo = needValue === '只要去程車票' || needValue === '需要去回程車票';
-        // 只在「需要選且有多趟車次」時顯示
-        if (needsGo && goTrainsLen > 1) {
-          goTag.style.display = '';
-          if (goValue) {
-            goTag.textContent = '去程 ' + goValue;
-            goTag.classList.remove('empty');
-          } else {
-            goTag.textContent = '尚未選擇去程車次';
-            goTag.classList.add('empty');
-          }
-        } else {
-          goTag.style.display = 'none';
-        }
-      }
-
-      if (backTag) {
-        const needsBack = needValue === '只要回程車票' || needValue === '需要去回程車票';
-        if (needsBack && backTrainsLen > 1) {
-          backTag.style.display = '';
-          if (backValue) {
-            backTag.textContent = '回程 ' + backValue;
-            backTag.classList.remove('empty');
-          } else {
-            backTag.textContent = '尚未選擇回程車次';
-            backTag.classList.add('empty');
-          }
-        } else {
-          backTag.style.display = 'none';
-        }
-      }
-
-      if (typeTag) {
-        if (typeValue) {
-          typeTag.textContent = typeValue;
-          typeTag.classList.remove('empty');
-        } else {
-          typeTag.textContent = '尚未選擇票種';
-          typeTag.classList.add('empty');
-        }
-      }
-
-      if (priceTag) {
-        const price = calculatePreviewPrice(typeValue, needValue, goValue, backValue);
-        priceTag.textContent = price.toLocaleString('zh-TW') + ' 元';
-      }
-    }
-
-    function buildTrainBoxHtml(direction, trains, passengerCount) {
-      if (!trains || trains.length === 0) return '';
-
-      const isGo = direction === 'go';
-      const labelTxt = isGo ? '去程車次' : '回程車次';
-      const radioName = (isGo ? 'goTrain_' : 'backTrain_') + passengerCount;
-      const colorPrefix = isGo ? 'go' : 'back';
-      const otherDirShortText = isGo ? '只要回程' : '只要去程';
-      const boxClass = isGo ? 'go-train-box' : 'back-train-box';
-
-      const cardsHtml = trains.map((t, idx) => {
-        const trainClass = 'train-card-' + colorPrefix + (idx + 1);
-        const checked = trains.length === 1 ? 'checked' : '';
-        return `
-          <label class="train-option">
-            <input type="radio" name="${radioName}" value="${escapeHtml(t.no)}" ${checked} onchange="updatePhaseVisibility(this.closest('.passenger-card'))">
-            <span class="train-card ${trainClass}">
-              ${t.tag ? `<span class="train-tag">${escapeHtml(t.tag)}</span>` : ''}
-              ${t.date ? `<span class="train-date">📅 ${escapeHtml(t.date)}</span>` : ''}
-              <span class="train-no">車次 ${escapeHtml(t.no)}</span>
-              <span class="train-time">${escapeHtml(t.depart)} → ${escapeHtml(t.arrive)}</span>
-              <span class="train-fare">${escapeHtml(t.discount)}｜${t.price}元</span>
-            </span>
-          </label>
-        `;
-      }).join('');
-
-      if (trains.length === 1) {
-        return `<div class="${boxClass}" style="display:none;"><div class="train-options">${cardsHtml}</div></div>`;
-      }
-
-      return `
-        <div class="${boxClass}">
-          <label><span class="hsr-icon">🚄</span>${labelTxt}</label>
-          <div class="label-hint">${trains.length} 個車次擇一（選了「${otherDirShortText}」則不需選）</div>
-          <div class="train-options">${cardsHtml}</div>
-          <div class="small-hint">※ 選擇「只要${isGo ? '去程' : '回程'}車票」或「需要去回程車票」才需要選${isGo ? '去程' : '回程'}車次。</div>
-        </div>
-      `;
-    }
-
-    function addPassenger() {
-      passengerCount++;
-
-      const c = window.appConfig || getFallbackConfig();
-      const goTrains = c.goTrains || [];
-      const backTrains = c.backTrains || [];
-      const goFrom = c['去程_出發站'];
-      const goTo = c['去程_抵達站'];
-      const goDir = c['去程_方向'];
-      const backDir = c['回程_方向'];
-      const concession = c['優待票_單程價'];
-
-      const container = document.getElementById('passengerList');
-      const card = document.createElement('div');
-      card.className = 'passenger-card';
-      card.dataset.index = passengerCount;
-
-      // 第 1 位預設「同登記人」；第 2 位以上一定是別人（家人／朋友），只給姓名欄、不再出現「同登記人姓名」
-      const defaultNameSource = passengerCount === 1 ? 'register' : 'custom';
-      // 第 1 位預設 custom 模式；第 2 位以上預設 pending（要等使用者選複製或自選）
-      card.dataset.mode = passengerCount === 1 ? 'custom' : 'pending';
-
-      card.innerHTML = `
-        ${passengerCount > 1 ? '<button type="button" class="remove-btn" onclick="removePassenger(this)">刪除</button>' : ''}
-        <div class="passenger-title"><span class="hsr-icon">🚄</span>第 ${passengerCount} 位搭車人</div>
-
-        ${passengerCount > 1 ? `
-        <div class="phase phase-mode">
-          <div class="mode-prompt">這位搭車人要怎麼設定？</div>
-          <div class="mode-options">
-            <button type="button" class="mode-card mode-card-copy" onclick="copyFromPassenger1(this)">
-              <span class="mode-icon">🔁</span>
-              <span class="mode-title">跟第 1 位一樣</span>
-              <span class="mode-sub">沿用車票需求／車次／票種</span>
-            </button>
-            <button type="button" class="mode-card mode-card-custom" onclick="useCustomMode(this)">
-              <span class="mode-icon">✏️</span>
-              <span class="mode-title">自己選擇</span>
-              <span class="mode-sub">這位搭車人想不一樣</span>
-            </button>
-          </div>
-        </div>
-        ` : ''}
-
-        <div class="phase phase-name">
-          <label>搭車人姓名</label>
-          ${passengerCount === 1 ? `
-          <div class="name-options">
-            <label class="name-option">
-              <input type="radio" name="nameSource_${passengerCount}" value="register" ${defaultNameSource === 'register' ? 'checked' : ''} onchange="handleNameSourceChange(this)">
-              <span class="name-card name-card-register">
-                <span class="name-icon">👤</span>
-                <span class="name-card-title">同登記人姓名</span>
-                <span class="name-card-sub registerNamePreview">（尚未填寫）</span>
-              </span>
-            </label>
-            <label class="name-option">
-              <input type="radio" name="nameSource_${passengerCount}" value="custom" ${defaultNameSource === 'custom' ? 'checked' : ''} onchange="handleNameSourceChange(this)">
-              <span class="name-card name-card-custom">
-                <span class="name-icon">✏️</span>
-                <span class="name-card-title">另外填入</span>
-                <span class="name-card-sub">為別人登記</span>
-              </span>
-            </label>
-          </div>
-          <input type="text" class="passengerName ${defaultNameSource === 'register' ? 'hidden-name-input' : ''}" required placeholder="請輸入搭車人姓名" ${defaultNameSource === 'register' ? 'readonly' : ''} oninput="updatePhaseVisibility(this.closest('.passenger-card'))">
-          ` : `
-          <input type="text" class="passengerName" required placeholder="請輸入同行家人或朋友的姓名" oninput="updatePhaseVisibility(this.closest('.passenger-card'))">
-          `}
-        </div>
-
-        <div class="phase phase-need phase-locked">
-          <label><span class="hsr-icon">🚄</span>車票需求</label>
-          <div class="label-hint">請選擇您需要哪一種車票（三擇一）</div>
-          <div class="need-options">
-          <label class="need-option">
-            <input type="radio" name="ticketNeed_${passengerCount}" value="只要去程車票" required onchange="handleTicketNeedChange(this)">
-            <span class="need-card need-card-go">
-              <span class="need-icon">
-                <span class="dir-badge dir-badge-north">${goDir.charAt(0)}</span>
-                <span class="need-arrow">⬆</span>
-              </span>
-              <span class="need-title">只要去程車票</span>
-              <span class="need-sub">${goDir}｜${goFrom} → ${goTo}</span>
-            </span>
-          </label>
-
-          <label class="need-option">
-            <input type="radio" name="ticketNeed_${passengerCount}" value="只要回程車票" onchange="handleTicketNeedChange(this)">
-            <span class="need-card need-card-back">
-              <span class="need-icon">
-                <span class="dir-badge dir-badge-south">${backDir.charAt(0)}</span>
-                <span class="need-arrow">⬇</span>
-              </span>
-              <span class="need-title">只要回程車票</span>
-              <span class="need-sub">${backDir}｜${goTo} → ${goFrom}</span>
-            </span>
-          </label>
-
-          <label class="need-option">
-            <input type="radio" name="ticketNeed_${passengerCount}" value="需要去回程車票" onchange="handleTicketNeedChange(this)">
-            <span class="need-card need-card-both">
-              <span class="need-icon">
-                <span class="dir-double">
-                  <span class="dir-badge dir-badge-north">${goDir.charAt(0)}</span>
-                  <span class="dir-badge dir-badge-south">${backDir.charAt(0)}</span>
-                </span>
-                <span class="need-arrow">⇅</span>
-              </span>
-              <span class="need-title">需要去回程車票</span>
-              <span class="need-sub">${goDir}＋${backDir}｜${goFrom} ⇄ ${goTo}</span>
-            </span>
-          </label>
-          </div>
-        </div>
-
-        <div class="phase phase-go phase-locked">
-          ${buildTrainBoxHtml('go', goTrains, passengerCount)}
-        </div>
-
-        <div class="phase phase-back phase-locked">
-          ${buildTrainBoxHtml('back', backTrains, passengerCount)}
-        </div>
-
-        <div class="phase phase-type phase-locked">
-          <label><span class="hsr-icon">🚄</span>票種</label>
-          <div class="label-hint">依乘客身份選擇對應票種（優待票可上傳證件，或之後傳 LINE 給小秘書）</div>
-          <div class="ticket-options">
-          <label class="ticket-option">
-            <input type="radio" name="ticketType_${passengerCount}" value="全票" required onchange="toggleDocumentBox(this)">
-            <span class="ticket-card ticket-card-full">
-              <span class="ticket-label ticket-label-full">全票</span>
-              <span class="ticket-content">
-                <span class="ticket-eligibility">${escapeHtml(c['全票_適用對象'] || '一般成人')}</span>
-                <span class="ticket-price">依車次票價</span>
-                <span class="ticket-note">不需證件</span>
-              </span>
-            </span>
-          </label>
-
-          <label class="ticket-option">
-            <input type="radio" name="ticketType_${passengerCount}" value="敬老票" onchange="toggleDocumentBox(this)">
-            <span class="ticket-card ticket-card-senior">
-              <span class="ticket-label ticket-label-senior">敬老票</span>
-              <span class="ticket-content">
-                <span class="ticket-eligibility">${escapeHtml(c['敬老票_適用對象'] || '65 歲以上長者')}</span>
-                <span class="ticket-price">每趟 ${concession} 元</span>
-                <span class="ticket-note">可上傳證件</span>
-              </span>
-            </span>
-          </label>
-
-          <label class="ticket-option">
-            <input type="radio" name="ticketType_${passengerCount}" value="愛心票" onchange="toggleDocumentBox(this)">
-            <span class="ticket-card ticket-card-love">
-              <span class="ticket-label ticket-label-love">愛心票</span>
-              <span class="ticket-content">
-                <span class="ticket-eligibility">${escapeHtml(c['愛心票_適用對象'] || '身心障礙者')}</span>
-                <span class="ticket-price">每趟 ${concession} 元</span>
-                <span class="ticket-note">可上傳證件</span>
-              </span>
-            </span>
-          </label>
-
-          <label class="ticket-option">
-            <input type="radio" name="ticketType_${passengerCount}" value="孩童票" onchange="toggleDocumentBox(this)">
-            <span class="ticket-card ticket-card-child">
-              <span class="ticket-label ticket-label-child">孩童票</span>
-              <span class="ticket-content">
-                <span class="ticket-eligibility">${escapeHtml(c['孩童票_適用對象'] || '6 ～ 12 歲兒童')}</span>
-                <span class="ticket-price">每趟 ${concession} 元</span>
-                <span class="ticket-note">可上傳證件</span>
-              </span>
-            </span>
-          </label>
-          </div>
-
-          <div class="document-box">
-            <label>證件上傳（非必填）</label>
-            <input type="file" class="documentFile" accept="image/*,.pdf">
-            <div class="small-hint" style="margin-top:10px;margin-bottom:0;">※ 不方便上傳也可以直接傳 LINE 給小秘書。</div>
-          </div>
-        </div>
-
-        <div class="passenger-summary" style="display:none;">
-          <span class="passenger-summary-label">目前選擇：</span>
-          <span class="summary-tag empty summary-need">尚未選擇車票需求</span>
-          <span class="summary-tag empty summary-go" style="display:none;">尚未選擇去程車次</span>
-          <span class="summary-tag empty summary-back" style="display:none;">尚未選擇回程車次</span>
-          <span class="summary-tag empty summary-type">尚未選擇票種</span>
-          <span class="summary-tag price summary-price">0 元</span>
-        </div>
-      `;
-
-      container.appendChild(card);
-      refreshPassengerTitles();
-
-      // 同步登記人姓名預覽到所有卡片
-      syncFirstPassengerName();
-
-      const defaultTicketNeed = card.querySelector('input[name^="ticketNeed_"]:checked');
-      if (defaultTicketNeed) {
-        handleTicketNeedChange(defaultTicketNeed);
-      }
-
-      // 初始化階段顯示
-      updatePhaseVisibility(card);
-    }
-
-    function removePassenger(btn) {
-      btn.parentElement.remove();
-      refreshPassengerTitles();
-    }
-
-    function refreshPassengerTitles() {
-      const cards = document.querySelectorAll('.passenger-card');
-      cards.forEach((card, index) => {
-        card.querySelector('.passenger-title').innerHTML = '<span class="hsr-icon">🚄</span>第 ' + (index + 1) + ' 位搭車人';
-      });
-    }
-
-    function getSelectedRadio(name) {
-      const checked = document.querySelector(`input[name="${name}"]:checked`);
-      return checked ? checked.value : '';
-    }
-
-    function readFileAsBase64(fileInput) {
-      return new Promise((resolve) => {
-        const file = fileInput.files[0];
-
-        if (!file) {
-          resolve(null);
-          return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-          resolve({
-            name: file.name,
-            mimeType: file.type,
-            data: e.target.result
-          });
-        };
-
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function calculatePreviewPrice(ticketType, ticketNeed, goTrain, backTrain) {
-      const c = window.appConfig || getFallbackConfig();
-      const concession = Number(c['優待票_單程價']) || 0;
-      const goSpec = (c.goTrains || []).find(t => t.no === goTrain);
-      const backSpec = (c.backTrains || []).find(t => t.no === backTrain);
-
-      let total = 0;
-
-      if (ticketType === '全票') {
-        if ((ticketNeed === '只要去程車票' || ticketNeed === '需要去回程車票') && goSpec) total += goSpec.price;
-        if ((ticketNeed === '只要回程車票' || ticketNeed === '需要去回程車票') && backSpec) total += backSpec.price;
-        return total;
-      }
-
-      if (ticketType === '敬老票' || ticketType === '愛心票' || ticketType === '孩童票') {
-        if (ticketNeed === '只要去程車票' || ticketNeed === '需要去回程車票') total += concession;
-        if (ticketNeed === '只要回程車票' || ticketNeed === '需要去回程車票') total += concession;
-        return total;
-      }
-
-      return 0;
-    }
-
-    function buildTimeFullText(train, direction) {
-      const c = window.appConfig || getFallbackConfig();
-      const isGo = direction === 'go';
-      const dir = isGo ? c['去程_方向'] : c['回程_方向'];
-      const from = isGo ? c['去程_出發站'] : c['去程_抵達站'];
-      const to = isGo ? c['去程_抵達站'] : c['去程_出發站'];
-      const parts = [];
-      if (train.date) parts.push(train.date);
-      parts.push(dir + '車次' + train.no);
-      parts.push(from + ' → ' + to);
-      parts.push(train.depart + ' → ' + train.arrive);
-      parts.push(train.discount + ' ' + train.price + '元');
-      return parts.join('｜');
-    }
-
-    function getGoTimeText(ticketNeed, goTrain) {
-      if (ticketNeed !== '只要去程車票' && ticketNeed !== '需要去回程車票') return '';
-      const c = window.appConfig || getFallbackConfig();
-      const train = (c.goTrains || []).find(t => t.no === goTrain);
-      if (!train) return '';
-      return buildTimeFullText(train, 'go');
-    }
-
-    function getBackTimeText(ticketNeed, backTrain) {
-      if (ticketNeed !== '只要回程車票' && ticketNeed !== '需要去回程車票') return '';
-      const c = window.appConfig || getFallbackConfig();
-      const train = (c.backTrains || []).find(t => t.no === backTrain);
-      if (!train) return '';
-      return buildTimeFullText(train, 'back');
-    }
-
-    function buildSubmitPreview(registerName, note, passengers) {
-      let total = 0;
-      let html = `
-        <div class="success-detail">
-          <div class="success-detail-title">以下是您的登記內容，請再確認一次</div>
-          <div class="success-detail-card">
-            <strong>登記人：${escapeHtml(registerName)}</strong>
-            ${note ? `<br>備註：${escapeHtml(note)}` : ''}
-          </div>
-      `;
-
-      passengers.forEach((item, index) => {
-        const price = calculatePreviewPrice(item.ticketType, item.ticketNeed, item.goTrain, item.backTrain);
-        const goTime = getGoTimeText(item.ticketNeed, item.goTrain);
-        const backTime = getBackTimeText(item.ticketNeed, item.backTrain);
-        total += price;
-
-        html += `
-          <div class="success-detail-card">
-            <strong>第 ${index + 1} 位｜${escapeHtml(item.passengerName)}</strong><br>
-            車票需求：${escapeHtml(item.ticketNeed)}<br>
-            票種：${escapeHtml(item.ticketType)}<br>
-            ${goTime ? `去程：${escapeHtml(goTime)}<br>` : ''}
-            ${backTime ? `回程：${escapeHtml(backTime)}<br>` : ''}
-            票價：${price.toLocaleString('zh-TW')} 元
-          </div>
-        `;
-      });
-
-      html += `
-          <div class="success-total">共 ${passengers.length} 位｜總金額 ${total.toLocaleString('zh-TW')} 元</div>
-        </div>
-      `;
-
-      return html;
-    }
-
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    document.getElementById('ticketForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-
-      const submitBtn = document.getElementById('submitBtn');
-      const successBox = document.getElementById('successBox');
-      const errorBox = document.getElementById('errorBox');
-
-      successBox.style.display = 'none';
-      errorBox.style.display = 'none';
-
-      const registerName = document.getElementById('registerName').value.trim();
-      const note = document.getElementById('note').value.trim();
-
-      if (!registerName) {
-        errorBox.textContent = '請填寫登記人姓名';
-        errorBox.style.display = 'block';
-        return;
-      }
-
-      syncFirstPassengerName();
-
-      const cards = document.querySelectorAll('.passenger-card');
-      const passengers = [];
-
-      for (const card of cards) {
-        const passengerName = card.querySelector('.passengerName').value.trim();
-
-        const ticketNeedInput = card.querySelector('input[name^="ticketNeed_"]');
-        const ticketTypeInput = card.querySelector('input[name^="ticketType_"]');
-        const goTrainInput = card.querySelector('input[name^="goTrain_"]');
-        const backTrainInput = card.querySelector('input[name^="backTrain_"]');
-
-        const ticketNeed = getSelectedRadio(ticketNeedInput.name);
-        const ticketType = getSelectedRadio(ticketTypeInput.name);
-        const goTrain = goTrainInput ? getSelectedRadio(goTrainInput.name) : '';
-        const backTrain = backTrainInput ? getSelectedRadio(backTrainInput.name) : '';
-
-        const fileInput = card.querySelector('.documentFile');
-        const documentFile = await readFileAsBase64(fileInput);
-
-        if (!passengerName || !ticketNeed || !ticketType) {
-          errorBox.textContent = '請確認每一位搭車人的姓名、車票需求與票種都有填寫';
-          errorBox.style.display = 'block';
-          return;
-        }
-
-        if ((ticketNeed === '只要去程車票' || ticketNeed === '需要去回程車票') && !goTrain) {
-          errorBox.textContent = '請選擇去程車次';
-          errorBox.style.display = 'block';
-          return;
-        }
-
-        if ((ticketNeed === '只要回程車票' || ticketNeed === '需要去回程車票') && !backTrain) {
-          errorBox.textContent = '請選擇回程車次';
-          errorBox.style.display = 'block';
-          return;
-        }
-
-        passengers.push({
-          passengerName,
-          ticketNeed,
-          ticketType,
-          goTrain,
-          backTrain,
-          documentFile
-        });
-      }
-
-      const formData = {
-        registerName,
-        note,
-        passengers
-      };
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = '送出中，請稍候...';
-
-      // 同一份登記重送（例如網路斷掉後再按一次）用同一個 submitId，後端認得、不會寫兩筆
-      if (!window.pendingSubmitId) window.pendingSubmitId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-
-      callServer('submit', { formData: formData, submitId: window.pendingSubmitId }, 90000).then(function(res) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = '送出登記';
-
-          if (res && res.success) {
-            window.pendingSubmitId = null;
-            document.getElementById('ticketForm').style.display = 'none';
-
-            successBox.innerHTML =
-              '<div style="font-size:22px;margin-bottom:10px;">🎉 登記成功！</div>' +
-              '<div>共登記 ' + res.count + ' 位搭車人</div>' +
-              buildSubmitPreview(registerName, note, passengers) +
-              '<button type="button" class="submit-btn" onclick="resetForNewRegistration()">再登記一位 / 修改登記</button>';
-            successBox.style.display = 'block';
-            try {
-              var __lines = (passengers || []).map(function(p, i) {
-                return (i + 1) + '. ' + p.passengerName + ' | ' + p.ticketNeed + ' | ' + p.ticketType;
-              }).join('\n');
-              setTimeout(function() {
-                alert('✅ 登記成功！共 ' + res.count + ' 位：\n\n' + __lines + '\n\n詳細請看下方畫面。');
-              }, 150);
-            } catch (e) {}
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            errorBox.textContent = '送出失敗，請稍後再試';
-            errorBox.style.display = 'block';
-          }
-        }, function(err) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = '送出登記';
-          if (err && err.code === 'timeout') {
-            errorBox.textContent = '網路比較慢，系統可能已經收到了。請先用「查詢登記」輸入姓名確認；查不到再按一次送出（不會重複登記）。';
-          } else if (err && err.code === 'network') {
-            errorBox.textContent = '網路連線中斷，請確認網路後再按一次送出（不會重複登記）。';
-          } else {
-            errorBox.textContent = err && err.message ? err.message : '送出失敗，請稍後再試';
-          }
-          errorBox.style.display = 'block';
-        });
+    to_(3);
+  };
+  drawPeople();
+  $('pane').firstChild.oninput=$('pane').firstChild.onclick=e=>{if(!e.target.closest('#next'))$('err').hidden=true};
+}
+function drawPeople(){$('ppl').innerHTML=S.people.map(person).join('');S.people.forEach(wire)}
+function wire(p){
+  const c=$('ppl').querySelector(`[data-p="${p.id}"]`),mark=(b,sel)=>c.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-checked',x===b));
+  c.querySelector('input[type=text]').oninput=e=>{p.name=e.target.value;e.target.classList.remove('bad')};
+  c.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{p.type=b.dataset.type;mark(b,'[data-type]');c.querySelector('.file').hidden=p.type==='全票';if(p.type==='全票')delete files[p.id]});
+  c.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{p[b.dataset.pd]=b.dataset.no;p.own=true;mark(b,`[data-pd=${b.dataset.pd}]`)});
+  c.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];if(f)files[p.id]=f;else delete files[p.id];c.querySelector('.file .hint').textContent=f?'已選：'+f.name:'不方便上傳，也可以傳 LINE 給小秘書。'};
+  const del=c.querySelector('[data-del]');if(del)del.onclick=()=>{S.people=S.people.filter(x=>x!==p);delete files[p.id];drawPeople()};
+}
+function legText(d,no){const t=train(d,no);return t?`${esc(t.date)} ${esc(t.no)} 次，${esc(from(d))} ${esc(t.dep)} → ${esc(to(d))} ${esc(t.arr)}`:''}
+function recap(){
+  return S.people.map((p,i)=>`<div class="sum num"><b>${i+1}. ${esc(p.name)}（${esc(p.type)}）</b><em>${money(cost(p))} 元</em>${dirs().filter(d=>p[d]).map(d=>`<span>${dirs().length>1?DIR[d]+' ':''}${legText(d,p[d])}</span>`).join('')}${files[p.id]?`<span>已附證件：${esc(files[p.id].name)}</span>`:''}</div>`).join('')+
+  `<div class="total num"><span>共 ${S.people.length} 位</span><span><b>${money(S.people.reduce((s,p)=>s+cost(p),0))}</b> 元</span></div>`;
+}
+function step3(back){
+  pane(`<h2>再看一次有沒有填對</h2><p class="lead">車票買了就不能退，請確認姓名和班次。</p>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:12px">登記人：${esc(S.name)}</h3>${recap()}${S.note.trim()?`<p class="hint">備註：${esc(S.note)}</p>`:''}</div>
+  <div class="nav"><button type="button" class="btn ghost" id="prev">上一步</button><button type="button" class="btn" id="send">送出登記</button></div>`,back);
+  $('prev').onclick=()=>to_(2);$('send').onclick=send;
+}
+const read=f=>new Promise((ok,no)=>{if(!f)return ok(null);const r=new FileReader();r.onload=()=>ok({name:f.name,mimeType:f.type,data:r.result});r.onerror=()=>no(new Error('證件照片讀不到，請重新選一次'));r.readAsDataURL(f)});
+async function send(){
+  const b=$('send'),pv=$('prev');if(b.disabled)return;
+  b.disabled=pv.disabled=true;b.textContent='送出中，請稍候…';$('err').hidden=true;
+  try{
+    const passengers=[];
+    for(const p of S.people)passengers.push({passengerName:p.name.trim(),ticketNeed:need(p),ticketType:p.type,goTrain:p.go||'',backTrain:p.back||'',documentFile:await read(files[p.id])});
+    S.submitId=S.submitId||Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    const r=await callServer('submit',{formData:{registerName:S.name.trim(),note:S.note.trim(),passengers},submitId:S.submitId},90000);
+    if(!r||!r.success)throw new Error(r&&r.message||'送出失敗，請稍後再試');
+    done();
+  }catch(e){
+    b.disabled=pv.disabled=false;b.textContent='送出登記';
+    fail(e.code==='timeout'?'網路比較慢，系統可能已經收到了。請先用「查登記」輸入姓名確認，查不到再按一次送出。':e.message||'送出失敗，請稍後再試');
+  }
+}
+function done(){
+  $('steps').hidden=true;
+  pane(`<div class="card ok"><div class="mark" aria-hidden="true">✓</div><h2 tabindex="-1" id="okh">登記成功</h2><p class="lead">共 ${S.people.length} 位，申請結果會再通知大家。</p><div style="text-align:left">${recap()}</div><div class="go" aria-hidden="true"><svg><use href="#train"/></svg></div></div>
+  <div class="nav one"><button type="button" class="btn" id="look">查我的登記</button><button type="button" class="btn ghost" id="again">再登記一次</button></div>`);
+  const name=S.name.trim();reset();
+  $('look').onclick=()=>{fresh();tab('qry');$('qName').value=name;query()};
+  $('again').onclick=()=>{fresh();top_()};
+  $('okh').focus({preventScroll:true});top_();
+}
+function reset(){files={};S={...S,step:1,go:null,back:null,name:'',note:'',people:[],submitId:null}}
+function fresh(){$('steps').hidden=false;preset();to_(1,true)}
+function preset(){for(const d of dirs())if(dirs().length===1&&T[d].length===1)S[d]=T[d][0].no}
+const top_=()=>$('tabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+function to_(n,quiet){const back=n<S.step;S.step=n;drawSteps();[step1,step2,step3][n-1](back);if(!quiet)top_()}
+
+/* ---- 查詢 ---- */
+function seatCard(d,l,it){
+  const s=l.seat||{};
+  return `<div class="ticket" style="margin-top:12px"><span class="top"><span class="row"><span class="no num">${esc(l.date||'')}　${esc(l.no)} 次</span><span class="off">${DIR[d]}</span></span>
+  <span class="legs num"><span><b>${esc(l.depart||'')}</b><span>${esc(l.from)}</span></span><span class="mid">${lasts(l.depart||'',l.arrive||'')}</span><span><b>${esc(l.arrive||'')}</b><span>${esc(l.to)}</span></span></span></span>
+  <span class="stub num">${s.carNo||s.seatNo?`<span class="seat"><span><b>${esc(s.carNo||'—')}</b> 車</span><span><b>${esc(s.seatNo||'—')}</b> 號</span></span>`:'座位排好後會出現在這裡'}<span class="half" style="display:block;margin-top:6px">${esc(it.passengerName)}，皇家團隊座位卡，不是車票</span></span></div>`;
+}
+function query(){
+  const name=$('qName').value.trim(),b=$('qBtn'),er=$('qErr'),out=$('qOut');
+  er.hidden=true;out.innerHTML='';
+  const bad=m=>{er.textContent=m;er.hidden=false};
+  if(!name)return bad('請輸入姓名');
+  b.disabled=true;b.textContent='查詢中…';
+  callServer('query',{name}).then(r=>{
+    if(!r||!r.success)return bad(r&&r.message||'查無資料');
+    const live=r.list.filter(x=>x.cancel!=='已取消');
+    out.innerHTML=`<div class="closed num"><b>${esc(r.registerName)} 的高鐵</b><br>共 ${live.length} 位，合計 ${money(r.total)} 元</div>`+r.list.map(it=>{
+      const gone=it.cancel==='已取消',ask=!gone&&/^申請取消/.test(it.cancel||''),sat=s=>s&&(s.carNo||s.seatNo),bought=!!(it.picked||sat(it.goSeat)||sat(it.backSeat));
+      return `<div class="card${gone?' gone':''}"><div class="ph" style="margin:0"><h3>${esc(it.passengerName)}</h3><span class="num">${money(it.price)} 元</span></div><p class="hint" style="margin:0">${esc(it.ticketType)}，${esc(it.ticketNeed)}${it.byOther?'，'+esc(it.registerName)+' 幫你登記':''}</p>
+      ${gone?'<p><b>這一位已經取消了</b></p>':`<div class="st"><span>已登記</span><span class="${it.paid?'':'todo'}">${it.paid?'已付款':'還沒付款'}</span><span class="${it.picked?'':'todo'}">${it.picked?'已取票':'還沒取票'}</span></div>${ask?'<p><b>已經申請取消，等小秘書確認</b></p>':''}${it.paid?['go','back'].filter(d=>it[d]).map(d=>seatCard(d,it[d],it)).join(''):'<p class="hint">付款後，車卡會出現在這裡。</p>'}`}
+      ${it.note?`<p class="hint">備註：${esc(it.note)}</p>`:''}${!gone&&!ask&&!bought?`<button type="button" class="link" data-row="${Number(it.row)}">我要取消這一位</button>`:''}${!gone&&bought?'<p class="hint">車票已經買好，不能取消；需要的話可以自己轉讓給別人。</p>':''}</div>`}).join('');
+    out.querySelectorAll('[data-row]').forEach(x=>x.onclick=()=>{
+      const box=document.createElement('div');box.className='file';
+      box.innerHTML='<b>確定要申請取消嗎？</b><p class="hint" style="margin-top:0">送出後，等小秘書確認才算取消。</p><div class="nav" style="grid-template-columns:1fr 1fr;margin-top:12px"><button type="button" class="btn ghost">先不要</button><button type="button" class="btn">確定取消</button></div><div class="err" hidden></div>';
+      x.replaceWith(box);const [no,yes]=box.querySelectorAll('button');no.onclick=()=>box.replaceWith(x);
+      yes.onclick=()=>{yes.disabled=no.disabled=true;yes.textContent='送出中…';const oops=m=>{yes.disabled=no.disabled=false;yes.textContent='確定取消';const e=box.querySelector('.err');e.textContent=m;e.hidden=false};
+        callServer('cancel',{name,row:Number(x.dataset.row)}).then(r=>r&&r.success?query():oops(r&&r.message||'沒有送出成功，請稍後再試'),()=>oops('沒有送出成功，請稍後再試'))};
     });
+  }).catch(e=>bad(e.code?e.message:'查詢失敗，請稍後再試')).finally(()=>{b.disabled=false;b.textContent='查詢'});
+}
+function tab(t){S.tab=t;$('reg').hidden=t!=='reg';$('qry').hidden=t!=='qry';$('tabs').dataset.on=t==='qry'?'query':'reg';$('tabReg').setAttribute('aria-selected',t==='reg');$('tabQry').setAttribute('aria-selected',t==='qry')}
 
-    function resetForNewRegistration() {
-      const form = document.getElementById('ticketForm');
-      const successBox = document.getElementById('successBox');
-      window.pendingSubmitId = null;
-
-      form.reset();
-      document.getElementById('passengerList').innerHTML = '';
-      passengerCount = 0;
-      addPassenger();
-
-      successBox.style.display = 'none';
-      successBox.innerHTML = '';
-      form.style.display = 'block';
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function money(num) {
-      return Number(num || 0).toLocaleString('zh-TW');
-    }
-
-    function statusClass(text, type) {
-      if (type === 'pay') return text === '已收錢' ? 'paid' : 'unpaid';
-      return text === '已取票' ? 'taken' : 'untaken';
-    }
-
-    function buildSeatHtml(label, seat) {
-      if (seat && (seat.carNo || seat.seatNo)) {
-        const car = seat.carNo ? '<strong>' + escapeHtml(String(seat.carNo)) + '</strong> 車' : '';
-        const st = seat.seatNo ? '<strong>' + escapeHtml(String(seat.seatNo)) + '</strong> 號' : '';
-        return `
-          <div class="seat-box">
-            <span class="seat-icon">🪑</span>
-            <span class="seat-info">${label}車位：${car}${st}</span>
-          </div>
-        `;
-      }
-      return `
-        <div class="seat-box pending">
-          <span class="seat-icon">⏳</span>
-          <span class="seat-info">${label}車位：等高鐵確認購買後公布</span>
-        </div>
-      `;
-    }
-
-    function tkStep(ok, okText, todoText, off) {
-      if (off) return '<span class="off"><i>—</i>' + off + '</span>';
-      return ok ? '<span class="done"><i>✓</i>' + okText + '</span>' : '<span class="todo"><i>…</i>' + todoText + '</span>';
-    }
-
-    // 一張車卡（照真票的排法；不是車票）
-    function tkCard(leg, dirText, isBack, item) {
-      const seat = leg.seat;
-      const seatHtml = seat && (seat.carNo || seat.seatNo)
-        ? '<div><small>標準廂 Car</small><b>' + escapeHtml(String(seat.carNo || '—')) + '</b></div><div><small>座位 Seat</small><b>' + escapeHtml(String(seat.seatNo || '—')) + '</b></div>'
-        : '<div class="wait">🪑 座位排好後出現</div>';
-      return '<div class="tk-card">'
-        + '<div class="tk-top"><span>' + escapeHtml(leg.date || '') + '</span><span>車次 Train <b>' + escapeHtml(leg.no) + '</b></span><span class="tk-dir' + (isBack ? ' back' : '') + '">' + dirText + '</span></div>'
-        + '<div class="tk-route"><div class="st"><b>' + escapeHtml(leg.from) + '</b><span>' + escapeHtml(leg.depart || '') + '</span></div><div class="arrow">→</div>'
-        + '<div class="st"><b>' + escapeHtml(leg.to) + '</b><span>' + escapeHtml(leg.arrive || '') + '</span></div></div>'
-        + '<div class="tk-line"></div><div class="tk-seat">' + seatHtml + '</div>'
-        + '<div class="tk-foot"><span>' + escapeHtml(item.passengerName) + '・' + escapeHtml(item.ticketType || '') + '</span><span>皇家團隊座位卡・不是車票</span></div>'
-        + '</div>';
-    }
-
-    function queryData() {
-      const name = document.getElementById('searchName').value.trim();
-      const queryBtn = document.getElementById('queryBtn');
-      const errorBox = document.getElementById('queryErrorBox');
-      const summaryBox = document.getElementById('summaryBox');
-      const resultBox = document.getElementById('resultBox');
-
-      errorBox.style.display = 'none';
-      summaryBox.style.display = 'none';
-      resultBox.innerHTML = '';
-
-      if (!name) {
-        errorBox.textContent = '請輸入姓名';
-        errorBox.style.display = 'block';
-        return;
-      }
-
-      queryBtn.disabled = true;
-      queryBtn.textContent = '查詢中...';
-
-      callServer('query', { name: name }, 30000).then(function(res) {
-          queryBtn.disabled = false;
-          queryBtn.textContent = '查詢登記 / 車位';
-
-          if (!res || !res.success) {
-            errorBox.textContent = res.message || '查無資料';
-            errorBox.style.display = 'block';
-            return;
-          }
-
-          const live = res.list.filter(function(x) { return x.cancel !== '已取消'; });
-          summaryBox.innerHTML = '🚄 ' + escapeHtml(res.registerName) + ' 的高鐵<br>共 ' + live.length + ' 位・合計 ' + money(res.total) + ' 元';
-          summaryBox.style.display = 'block';
-
-          let html = '';
-          res.list.forEach(function(item) {
-            const cancelled = item.cancel === '已取消', asking = !cancelled && /^申請取消/.test(item.cancel || '');
-            const bought = !!(item.picked || (item.goSeat && (item.goSeat.carNo || item.goSeat.seatNo)) || (item.backSeat && (item.backSeat.carNo || item.backSeat.seatNo)));
-            const legs = (item.go ? tkCard(item.go, '去程', false, item) : '') + (item.back ? tkCard(item.back, '回程', true, item) : '');
-            html += '<div class="tk-person' + (cancelled ? ' is-cancel' : '') + '">'
-              + '<div class="tk-head"><b>' + escapeHtml(item.passengerName) + '</b><span class="tk-type">' + escapeHtml(item.ticketType || '') + '・' + escapeHtml(item.ticketNeed || '') + '</span></div>'
-              + (item.byOther ? '<div class="tk-by">' + escapeHtml(item.registerName) + ' 幫你登記</div>' : '')
-              + (cancelled ? '<div class="tk-cancel-note">這一位已經取消了</div>'
-                : '<div class="tk-steps">' + tkStep(true, '已登記') + tkStep(item.paid, '已付款', '還沒付款') + tkStep(item.picked, '已取票', '還沒取票') + '</div>'
-                  + (asking ? '<div class="tk-cancel-note">已經申請取消，等小秘書確認</div>' : '')
-                  + (item.paid ? legs : '<div class="tk-wait">付款後，車卡會出現在這裡</div>'))
-              + '<div class="money-text">票價：' + money(item.price) + ' 元</div>'
-              + (item.note ? '<div class="tk-hint">備註：' + escapeHtml(String(item.note)) + '</div>' : '')
-              + (!cancelled && !asking && !bought ? '<button type="button" class="tk-cancel-btn" onclick="askCancel(' + Number(item.row) + ', this)">我要取消這一位</button>' : '')
-              + (!cancelled && bought ? '<div class="tk-nocancel">車票已經買好了，不能取消；需要的話可以自己轉讓給別人。</div>' : '')
-              + '</div>';
-          });
-
-          resultBox.innerHTML = html;
-        }, function(err) {
-          queryBtn.disabled = false;
-          queryBtn.textContent = '查詢登記 / 車位';
-          errorBox.textContent = err && err.code ? err.message : '查詢失敗，請稍後再試';
-          errorBox.style.display = 'block';
-        });
-    }
-
-    // 申請取消：不會馬上取消，等小秘書確認（查詢頁只靠姓名，避免被別人亂按）
-    function askCancel(row, btn) {
-      const name = document.getElementById('searchName').value.trim();
-      if (!name || !confirm('確定要申請取消這一位嗎？\n送出後，等小秘書確認才算取消。')) return;
-      btn.disabled = true; btn.textContent = '送出中…';
-      callServer('cancel', { name: name, row: row }, 30000).then(function(r) {
-        if (!r || !r.success) { alert((r && r.message) || '沒有送出成功，請稍後再試'); btn.disabled = false; btn.textContent = '我要取消這一位'; return; }
-        queryData();
-      }, function(err) {
-        alert(err && err.code ? err.message : '沒有送出成功，請稍後再試'); btn.disabled = false; btn.textContent = '我要取消這一位';
-      });
-    }
-  </script>
+/* ---- 開始 ---- */
+function start(cfg){
+  C=cfg;T.go=trainsOf('go');T.back=trainsOf('back');
+  $('boot').hidden=true;$('title').textContent=C['網頁標題']||'高鐵車票登記';$('sub').textContent=C['網頁副標']||'';
+  const raw=String(C['海報_DriveID']||'').trim(),m=/\/file\/d\/([^/?#&]+)/.exec(raw)||/[?&]id=([^&]+)/.exec(raw),img=$('posterImg');
+  img.onerror=()=>$('poster').hidden=true;
+  if(raw)img.src='https://drive.google.com/thumbnail?id='+encodeURIComponent(m?m[1]:raw)+'&sz=w1600';else $('poster').hidden=true;
+  const closed=String(C['登記開關']||'').trim()==='關閉'||!dirs().length;
+  $('closed').hidden=!closed;$('tabs').hidden=closed;
+  if(!S.people.length&&S.step===1)preset();
+  if(!closed)to_(S.step,true);
+  tab(closed?'qry':S.tab);
+  const h=new URLSearchParams(location.hash.slice(1)),n=(h.get('name')||'').trim().slice(0,40);
+  if(n){S.name=S.name||n;$('qName').value=n;if(h.has('q')||closed){tab('qry');query()}}
+}
+$('tabReg').onclick=()=>tab('reg');$('tabQry').onclick=()=>tab('qry');
+$('qForm').onsubmit=e=>{e.preventDefault();query()};
+const load=n=>callServer('getConfig',{},25000).then(start,()=>{if(n<2)return load(n+1);$('boot').innerHTML='車次資料讀不到，可能是網路不穩。<br><br><button type="button" class="btn">重新整理</button>';$('boot').querySelector('button').onclick=()=>location.reload()});
+load(1);
+}
+</script>
 </body>
 </html>
